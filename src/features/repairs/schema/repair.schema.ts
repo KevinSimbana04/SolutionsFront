@@ -5,9 +5,14 @@ const resultadoPruebaSchema = z
     .or(z.literal(""))
     .transform((resultado) => resultado || undefined);
 
+const textoPermitido = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]+$/;
+
 const textoOpcionalSchema = z
     .string()
     .trim()
+    .regex(/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]*$/, {
+        message: "El texto contiene caracteres no permitidos",
+    })
     .transform((valor) => valor || undefined);
 
 export const registrarAvanceReparacionSchema = z
@@ -21,7 +26,12 @@ export const registrarAvanceReparacionSchema = z
         bitacoraDeAcciones: z
             .string()
             .trim()
-            .min(10, { message: "La bitácora debe tener al menos 10 caracteres" }),
+            .min(1, { message: "Las acciones realizadas son obligatorias" })
+            .pipe(
+                z.string()
+                    .min(10, { message: "Ingresa al menos 10 caracteres" })
+                    .regex(textoPermitido, { message: "El texto contiene caracteres no permitidos" })
+            ),
         motivoFallo: textoOpcionalSchema,
         resultadoPrueba: resultadoPruebaSchema,
         historialPruebas: textoOpcionalSchema,
@@ -30,14 +40,20 @@ export const registrarAvanceReparacionSchema = z
             .transform((ids) => ids.map(Number)),
     })
     .superRefine((data, context) => {
-        if (
+        if (data.estadoOperativo === "EN_ESPERA_REPUESTOS" && !data.motivoFallo) {
+            context.addIssue({
+                code: "custom",
+                path: ["motivoFallo"],
+                message: "El motivo de espera de repuestos es obligatorio",
+            });
+        } else if (
             data.estadoOperativo === "EN_ESPERA_REPUESTOS"
             && (data.motivoFallo?.length ?? 0) < 10
         ) {
             context.addIssue({
                 code: "custom",
                 path: ["motivoFallo"],
-                message: "Indica el motivo de espera de repuestos (mínimo 10 caracteres)",
+                message: "Ingresa al menos 10 caracteres",
             });
         }
 
@@ -54,23 +70,41 @@ export const registrarAvanceReparacionSchema = z
 
         if (
             data.resultadoPrueba === "PRUEBAS_SATISFACTORIAS"
+            && !data.historialPruebas
+        ) {
+            context.addIssue({
+                code: "custom",
+                path: ["historialPruebas"],
+                message: "Las observaciones de las pruebas son obligatorias",
+            });
+        } else if (
+            data.resultadoPrueba === "PRUEBAS_SATISFACTORIAS"
             && (data.historialPruebas?.length ?? 0) < 10
         ) {
             context.addIssue({
                 code: "custom",
                 path: ["historialPruebas"],
-                message: "Describe las pruebas realizadas (mínimo 10 caracteres)",
+                message: "Ingresa al menos 10 caracteres",
             });
         }
 
         if (
+            data.resultadoPrueba === "PRUEBAS_FALLIDAS"
+            && !data.motivoFallo
+        ) {
+            context.addIssue({
+                code: "custom",
+                path: ["motivoFallo"],
+                message: "El motivo del fallo es obligatorio",
+            });
+        } else if (
             data.resultadoPrueba === "PRUEBAS_FALLIDAS"
             && (data.motivoFallo?.length ?? 0) < 10
         ) {
             context.addIssue({
                 code: "custom",
                 path: ["motivoFallo"],
-                message: "Indica el motivo del fallo en las pruebas (mínimo 10 caracteres)",
+                message: "Ingresa al menos 10 caracteres",
             });
         }
     });

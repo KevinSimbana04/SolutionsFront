@@ -25,6 +25,8 @@ interface OrderReceptionEditModalProps {
 const inputClassName =
     "w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
 
+const textoRecepcionValido = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]+$/;
+
 export default function OrderReceptionEditModal({
     orden,
     onClose,
@@ -93,12 +95,36 @@ export default function OrderReceptionEditModal({
         const accesoriosCambiados =
             accesoriosFinales !== valoresIniciales.accesorios.trim();
 
-        if (tecnicoCambiado && motivoReasignacion.trim().length < 10) {
-            toast.error("Justifica la reasignación con al menos 10 caracteres.");
-            return;
+        if (tecnicoCambiado) {
+            if (!motivoReasignacion.trim()) {
+                toast.error("El motivo de reasignación es obligatorio.");
+                return;
+            }
+            if (motivoReasignacion.trim().length < 10) {
+                toast.error("Justifica la reasignación con al menos 10 caracteres.");
+                return;
+            }
+            if (!textoRecepcionValido.test(motivoReasignacion.trim())) {
+                toast.error("El motivo contiene caracteres no permitidos.");
+                return;
+            }
         }
-        if (fallaCambiada && fallaFinal.length < 10) {
-            toast.error("La falla reportada debe tener al menos 10 caracteres.");
+        if (fallaCambiada) {
+            if (!fallaFinal) {
+                toast.error("La falla reportada es obligatoria.");
+                return;
+            }
+            if (fallaFinal.length < 10) {
+                toast.error("La falla reportada debe tener al menos 10 caracteres.");
+                return;
+            }
+            if (!textoRecepcionValido.test(fallaFinal)) {
+                toast.error("La falla reportada contiene caracteres no permitidos.");
+                return;
+            }
+        }
+        if (accesoriosFinales && accesoriosCambiados && !textoRecepcionValido.test(accesoriosFinales)) {
+            toast.error("Los accesorios contienen caracteres no permitidos.");
             return;
         }
         if (!tecnicoCambiado && !fallaCambiada && !accesoriosCambiados) {
@@ -189,7 +215,9 @@ export default function OrderReceptionEditModal({
                                     minLength={10}
                                     required
                                     value={motivoReasignacion}
-                                    onChange={(event) => setMotivoReasignacion(event.target.value)}
+                                    onChange={(event) => setMotivoReasignacion(
+                                        event.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]/g, ""),
+                                    )}
                                     disabled={isSubmitting}
                                     className={inputClassName}
                                     placeholder="Explica por qué se asigna a otro técnico (mínimo 10 caracteres)"
@@ -208,7 +236,9 @@ export default function OrderReceptionEditModal({
                                 id="recepcion-falla"
                                 rows={2}
                                 value={fallaReportada}
-                                onChange={(event) => setFallaReportada(event.target.value)}
+                                onChange={(event) => setFallaReportada(
+                                    event.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]/g, ""),
+                                )}
                                 disabled={isSubmitting}
                                 className={inputClassName}
                             />
@@ -222,7 +252,9 @@ export default function OrderReceptionEditModal({
                                 id="recepcion-accesorios"
                                 type="text"
                                 value={accesorios}
-                                onChange={(event) => setAccesorios(event.target.value)}
+                                onChange={(event) => setAccesorios(
+                                    event.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]/g, ""),
+                                )}
                                 disabled={isSubmitting}
                                 className={inputClassName}
                             />
