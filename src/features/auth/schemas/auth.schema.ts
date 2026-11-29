@@ -13,7 +13,7 @@ export const loginSchema = z.object({
     userName: z
         .string()
         .trim()
-        .min(1, { message: 'El usuario o cédula es obligatorio' }),
+        .min(1, { message: 'El  nombre de usuario o cédula es obligatorio' }),
     password: z
         .string()
         .min(1, { message: 'La contraseña es obligatoria' }), 

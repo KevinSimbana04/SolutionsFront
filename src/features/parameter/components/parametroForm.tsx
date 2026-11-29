@@ -5,7 +5,7 @@ import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 
 import { parametrosService } from "../api/parametro.service";
-import { parametrosSchema, type ParametrosFormData } from "../schema/parametro.schema";
+import { parametrosSchema, type ParametrosFormData} from "../schema/parametro.schema";
 import type { ParametroGeneral } from "../types";
 
 const valoresIniciales: ParametrosFormData = {
