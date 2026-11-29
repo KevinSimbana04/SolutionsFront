@@ -1,42 +1,81 @@
 import { z } from "zod";
 
+const textoPermitido = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]+$/;
+const textoSoloLetras = /^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/;
+
+const textoRequerido = (campo: string, minimo: number, soloLetras = false) => z
+    .string()
+    .trim()
+    .min(1, { message: `${campo} es obligatorio` })
+    .pipe(
+        z.string()
+            .min(minimo, { message: `Ingresa al menos ${minimo} caracteres` })
+            .regex(soloLetras ? textoSoloLetras : textoPermitido, {
+                message: soloLetras
+                    ? "El formato del texto no es válido"
+                    : "El texto contiene caracteres no permitidos",
+            })
+    );
+
 const textoOpcionalSchema = z
     .string()
     .trim()
+    .regex(/^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]*$/, {
+        message: "El texto contiene caracteres no permitidos",
+    })
     .transform((valor) => valor || undefined);
 
-function convertirNumeroOpcional(valor: string): number | undefined {
-    if (!valor.trim()) return undefined;
-    const numero = Number(valor);
-    return Number.isFinite(numero) ? numero : Number.NaN;
-}
+const textoSoloLetrasOpcionalSchema = z
+    .string()
+    .trim()
+    .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]*$/, {
+        message: "El formato del texto no es válido",
+    })
+    .transform((valor) => valor || undefined);
+
+const numeroDecimalOpcionalSchema = z
+    .string()
+    .trim()
+    .pipe(z.union([
+        z.literal(""),
+        z.string().regex(/^\d+(?:[.,]\d{1,2})?$/, {
+            message: "Ingresa solo números positivos, con hasta dos decimales",
+        }),
+    ]))
+    .transform((valor) => valor ? Number(valor.replace(",", ".")) : undefined);
+
+const enteroOpcionalSchema = z
+    .string()
+    .trim()
+    .pipe(z.union([
+        z.literal(""),
+        z.string().regex(/^\d+$/, {
+            message: "Ingresa solo números enteros positivos",
+        }),
+    ]))
+    .transform((valor) => valor ? Number(valor) : undefined);
 
 export const diagnosticoSchema = z
     .object({
-        causaProbableTecnico: z
-            .string()
-            .trim()
-            .min(10, { message: "La falla técnica debe tener al menos 10 caracteres" }),
-        pruebasRealizadas: z
-            .string()
-            .trim()
-            .min(10, { message: "Las pruebas realizadas deben tener al menos 10 caracteres" }),
+        causaProbableTecnico: textoRequerido("La falla técnica", 10, true),
+        pruebasRealizadas: textoRequerido("Las pruebas realizadas", 10),
         posibilidadesReparacion: z.enum(["TIENE_REPARACION", "SIN_REPARACION"]).or(z.literal("")),
         repuestosRequeridos: textoOpcionalSchema,
-        valorManoObra: z.string().transform(convertirNumeroOpcional),
-        tiempoEstimado: z.string().transform(convertirNumeroOpcional),
-        justificacionInvalida: textoOpcionalSchema,
-        observacionesTecnico: textoOpcionalSchema,
+        valorManoObra: numeroDecimalOpcionalSchema,
+        tiempoEstimado: enteroOpcionalSchema,
+        justificacionInvalida: textoSoloLetrasOpcionalSchema,
+        observacionesTecnico: textoSoloLetrasOpcionalSchema,
     })
     .superRefine((data, context) => {
         if (
-            data.valorManoObra !== undefined
-            && (!Number.isFinite(data.valorManoObra) || data.valorManoObra < 0)
+            data.posibilidadesReparacion !== "TIENE_REPARACION"
+            && data.valorManoObra !== undefined
+            && data.valorManoObra <= 0
         ) {
             context.addIssue({
                 code: "custom",
                 path: ["valorManoObra"],
-                message: "El valor de mano de obra debe ser un número igual o mayor que cero",
+                message: "El valor de mano de obra debe ser mayor que cero",
             });
         }
 
@@ -88,12 +127,21 @@ export const diagnosticoSchema = z
 
         if (
             data.posibilidadesReparacion === "SIN_REPARACION"
+            && !data.justificacionInvalida
+        ) {
+            context.addIssue({
+                code: "custom",
+                path: ["justificacionInvalida"],
+                message: "La justificación técnica es obligatoria",
+            });
+        } else if (
+            data.posibilidadesReparacion === "SIN_REPARACION"
             && (data.justificacionInvalida?.length ?? 0) < 15
         ) {
             context.addIssue({
                 code: "custom",
                 path: ["justificacionInvalida"],
-                message: "La justificación debe tener al menos 15 caracteres",
+                message: "Ingresa al menos 15 caracteres",
             });
         }
     });

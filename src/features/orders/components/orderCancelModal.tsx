@@ -8,6 +8,7 @@ import ModalShell from "@/components/ui/ModalShell";
 
 import { getErrorMessage } from "@/utils/error.utils"
 
+const motivoPermitido = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]+$/;
 
 interface OrderCancelModalProps {
     orden: OrdenResponse;
@@ -27,8 +28,16 @@ export default function OrderCancelModal({
     const cancelar = async (event: FormEvent<HTMLFormElement>) => {
         event.preventDefault();
         const motivoFinal = motivo.trim();
+        if (!motivoFinal) {
+            toast.error("El motivo de cancelación es obligatorio.");
+            return;
+        }
         if (motivoFinal.length < 10) {
-            toast.error("El motivo debe tener al menos 10 caracteres.");
+            toast.error("Ingresa al menos 10 caracteres para el motivo.");
+            return;
+        }
+        if (!motivoPermitido.test(motivoFinal)) {
+            toast.error("El motivo contiene caracteres no permitidos.");
             return;
         }
 
@@ -66,7 +75,9 @@ return (
                         required
                         minLength={10}
                         value={motivo}
-                        onChange={(event) => setMotivo(event.target.value)}
+                        onChange={(event) => setMotivo(
+                            event.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]/g, ""),
+                        )}
                         disabled={isSubmitting}
                         className="w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
                         placeholder="Indica por qué se cancela esta orden (mínimo 10 caracteres)"

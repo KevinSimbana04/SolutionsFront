@@ -35,6 +35,10 @@ const valoresIniciales: RegistrarAvanceReparacionFormInput = {
 const inputClassName =
     "w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
 
+function limpiarTextoTecnico(valor: string): string {
+    return valor.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]/g, "");
+}
+
 export default function RepairForm({
     ordenId,
     codigoOrden,
@@ -165,7 +169,11 @@ export default function RepairForm({
                                 className={inputClassName}
                                 placeholder="Describe el trabajo realizado (mínimo 10 caracteres)"
                                 disabled={isSubmitting}
-                                {...register("bitacoraDeAcciones")}
+                                {...register("bitacoraDeAcciones", {
+                                    onChange: (event) => {
+                                        event.target.value = limpiarTextoTecnico(event.target.value);
+                                    },
+                                })}
                             />
                             {errors.bitacoraDeAcciones && (
                                 <span className="mt-1 block text-xs text-red-600" role="alert">
@@ -189,7 +197,11 @@ export default function RepairForm({
                                 className={inputClassName}
                                 placeholder="Explica el motivo (mínimo 10 caracteres)"
                                 disabled={isSubmitting}
-                                {...register("motivoFallo")}
+                                {...register("motivoFallo", {
+                                    onChange: (event) => {
+                                        event.target.value = limpiarTextoTecnico(event.target.value);
+                                    },
+                                })}
                             />
                             {errors.motivoFallo && (
                                 <span className="mt-1 block text-xs text-red-600" role="alert">
@@ -252,7 +264,11 @@ export default function RepairForm({
                                 className={inputClassName}
                                 placeholder="Describe los resultados y observaciones (mínimo 10 caracteres)"
                                 disabled={isSubmitting}
-                                {...register("historialPruebas")}
+                                {...register("historialPruebas", {
+                                    onChange: (event) => {
+                                        event.target.value = limpiarTextoTecnico(event.target.value);
+                                    },
+                                })}
                             />
                             {errors.historialPruebas && (
                                 <span className="mt-1 block text-xs text-red-600" role="alert">

@@ -26,6 +26,17 @@ interface BudgetCreateModalProps {
 const inputClassName =
     "w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
 
+function soloMonto(valor: string): string {
+    const caracteresNumericos = valor.replace(/[^\d.]/g, "");
+    const puntoDecimal = caracteresNumericos.indexOf(".");
+    if (puntoDecimal < 0) return caracteresNumericos;
+
+    return `${caracteresNumericos.slice(0, puntoDecimal + 1)}${caracteresNumericos
+        .slice(puntoDecimal + 1)
+        .replace(/\./g, "")
+        .slice(0, 2)}`;
+}
+
 export default function BudgetCreateModal({
     ordenId,
     codigoOrden,
@@ -194,10 +205,14 @@ export default function BudgetCreateModal({
                             </span>
                             <input
                                 id="costoManoObra"
-                                type="number"
-                                min="0"
-                                step="0.01"
-                                {...register("costoManoObra")}
+                                type="text"
+                                inputMode="decimal"
+                                aria-invalid={Boolean(errors.costoManoObra)}
+                                {...register("costoManoObra", {
+                                    onChange: (event) => {
+                                        event.target.value = soloMonto(event.target.value);
+                                    },
+                                })}
                                 className={`${inputClassName} pl-7`}
                             />
                         </div>
@@ -249,10 +264,14 @@ export default function BudgetCreateModal({
                                         </label>
                                         <input
                                             id={`repuesto-${index}-cantidad`}
-                                            type="number"
-                                            min="1"
-                                            step="1"
-                                            {...register(`repuestos.${index}.cantidad`)}
+                                            type="text"
+                                            inputMode="numeric"
+                                            aria-invalid={Boolean(errors.repuestos?.[index]?.cantidad)}
+                                            {...register(`repuestos.${index}.cantidad`, {
+                                                onChange: (event) => {
+                                                    event.target.value = event.target.value.replace(/\D/g, "");
+                                                },
+                                            })}
                                             className={inputClassName}
                                         />
                                         {errors.repuestos?.[index]?.cantidad?.message && (
@@ -267,10 +286,14 @@ export default function BudgetCreateModal({
                                         </label>
                                         <input
                                             id={`repuesto-${index}-costo`}
-                                            type="number"
-                                            min="0"
-                                            step="0.01"
-                                            {...register(`repuestos.${index}.costoUnitario`)}
+                                            type="text"
+                                            inputMode="decimal"
+                                            aria-invalid={Boolean(errors.repuestos?.[index]?.costoUnitario)}
+                                            {...register(`repuestos.${index}.costoUnitario`, {
+                                                onChange: (event) => {
+                                                    event.target.value = soloMonto(event.target.value);
+                                                },
+                                            })}
                                             className={inputClassName}
                                         />
                                         {errors.repuestos?.[index]?.costoUnitario?.message && (

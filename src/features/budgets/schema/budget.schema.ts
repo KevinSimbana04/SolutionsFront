@@ -10,7 +10,9 @@ const montoSchema = z
 
 const cantidadSchema = z
     .string()
-    .regex(/^[1-9]\d*$/, { message: "La cantidad debe ser un entero mayor a cero" })
+    .trim()
+    .min(1, { message: "La cantidad es obligatoria" })
+    .pipe(z.string().regex(/^[1-9]\d*$/, { message: "La cantidad debe ser un entero mayor a cero" }))
     .transform(Number)
     .pipe(z.number().int().positive());
 
