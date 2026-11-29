@@ -109,8 +109,14 @@ export default function EmpleadoTable({ refreshKey = 0 }: EmpleadoTableProps) {
 
         try {
             const response = await empleadoService.actualizarEmpleado(modal.empleado.empleadoId, {
-                ...data,
-                rol: data.rol as EmpleadoRol
+                identificacion: modal.empleado.identificacion,
+                nombres: modal.empleado.nombres,
+                apellidos: modal.empleado.apellidos,
+                telefono: data.telefono,
+                correo: data.correo,
+                direccion: data.direccion,
+                cargo: data.cargo,
+                rol: modal.empleado.rol as EmpleadoRol,
             });
             setEmpleados((actuales) =>
                 actuales.map((empleado) =>
@@ -164,22 +170,30 @@ export default function EmpleadoTable({ refreshKey = 0 }: EmpleadoTableProps) {
                         <tr>
                             <th className="px-6 py-3">Nombre y apellido</th>
                             <th className="px-6 py-3">Identificación</th>
+                            <th className="px-6 py-3">Rol</th>
                             <th className="px-6 py-3">Estado de cuenta</th>
                             <th className="px-6 py-3 text-right">Opciones</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 text-main">
                         {isLoading ? (
-                            <tr><td colSpan={4} className="px-6 py-10 text-center text-gray-500">Cargando empleados...</td></tr>
+                            <tr><td colSpan={5} className="px-6 py-10 text-center text-gray-500">Cargando empleados...</td></tr>
                         ) : loadError ? (
-                            <tr><td colSpan={4} className="px-6 py-10 text-center text-gray-500">Error al cargar.</td></tr>
+                            <tr><td colSpan={5} className="px-6 py-10 text-center text-gray-500">Error al cargar.</td></tr>
                         ) : empleados.length === 0 ? (
-                            <tr><td colSpan={4} className="px-6 py-10 text-center text-gray-500">No hay empleados registrados.</td></tr>
+                            <tr><td colSpan={5} className="px-6 py-10 text-center text-gray-500">No hay empleados registrados.</td></tr>
                         ) : (
                             empleados.map((empleado) => (
                                 <tr key={empleado.empleadoId} className="hover:bg-gray-50">
                                     <td className="px-6 py-4 font-medium text-dark">{empleado.nombres} {empleado.apellidos}</td>
                                     <td className="px-6 py-4 text-gray-600">{empleado.identificacion}</td>
+                                    <td className="px-6 py-4 text-gray-600">
+                                        {empleado.rol === 'ADMINISTRADOR'
+                                            ? 'Administrador'
+                                            : empleado.rol === 'ADMINISTRATIVO'
+                                                ? 'Administrativo'
+                                                : 'Técnico'}
+                                    </td>
                                     <td className="px-6 py-4">
                                         <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${empleado.estadoCuenta ? 'bg-green-100 text-green-700' : 'bg-gray-100 text-gray-600'}`}>
                                             {empleado.estadoCuenta ? 'Activo' : 'Inactivo'}
@@ -285,7 +299,9 @@ export default function EmpleadoTable({ refreshKey = 0 }: EmpleadoTableProps) {
                                         <h4 className="mb-3 text-sm font-semibold text-dark">{title}</h4>
                                         <div className="grid gap-4 sm:grid-cols-2">
                                             {fields.map(({ name, label, type }) => {
-                                                const readOnly = !modal.empleado.estadoCuenta && name !== 'correo';
+                                                const camposBloqueados = name === 'identificacion' || name === 'nombres' || name === 'apellidos';
+                                                const cuentaInactiva = !modal.empleado.estadoCuenta;
+                                                const readOnly = camposBloqueados || (cuentaInactiva && name !== 'correo');
                                                 return (
                                                     <div key={name}>
                                                         <label htmlFor={`editar-empleado-${name}`} className="mb-1 block text-label text-dark">{label}</label>
@@ -295,7 +311,10 @@ export default function EmpleadoTable({ refreshKey = 0 }: EmpleadoTableProps) {
                                                             readOnly={readOnly}
                                                             aria-invalid={Boolean(errors[name])}
                                                             {...register(name)}
-                                                            className={`w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary ${readOnly ? 'cursor-not-allowed bg-gray-100 text-gray-500' : ''}`}
+                                                            className={`w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:outline-none ${readOnly
+                                                                ? 'cursor-not-allowed bg-gray-100 text-gray-500'
+                                                                : 'focus:border-primary focus:ring-1 focus:ring-primary'
+                                                            }`}
                                                         />
                                                         {errors[name] && <span className="text-xs text-red-600">{errors[name]?.message}</span>}
                                                     </div>

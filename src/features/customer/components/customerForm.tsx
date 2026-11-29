@@ -76,9 +76,22 @@ export default function ClienteForm({ onCreated }: ClienteFormProps) {
                                     type={type}
                                     autoComplete="off"
                                     placeholder={placeholder}
+                                    {...(name === 'identificacion' ? {
+                                        inputMode: 'numeric',
+                                        pattern: '[0-9]*',
+                                        maxLength: 10,
+                                    } : {})}
                                     aria-invalid={Boolean(errors[name])}
                                     className="w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                                    {...register(name)}
+                                    {...register(name, name === 'identificacion' ? {
+                                        onChange: (event) => {
+                                            event.target.value = event.target.value.replace(/\D/g, '').slice(0, 10);
+                                        },
+                                    } : name === 'nombres' || name === 'apellidos' ? {
+                                        onChange: (event) => {
+                                            event.target.value = event.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑ\s]/g, '');
+                                        },
+                                    } : {})}
                                 />
                                 {errors[name] && (
                                     <span className="mt-1 block text-xs text-red-600" role="alert">
@@ -103,9 +116,22 @@ export default function ClienteForm({ onCreated }: ClienteFormProps) {
                                     type={type}
                                     autoComplete={name === "correo" ? "email" : "off"}
                                     placeholder={placeholder}
+                                    {...(name === 'telefono' ? {
+                                        inputMode: 'numeric',
+                                        pattern: '[0-9]*',
+                                        maxLength: 10,
+                                    } : {})}
                                     aria-invalid={Boolean(errors[name])}
                                     className="w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                                    {...register(name)}
+                                    {...register(name, name === 'telefono' ? {
+                                        onChange: (event) => {
+                                            event.target.value = event.target.value.replace(/\D/g, '').slice(0, 10);
+                                        },
+                                    } : name === 'direccion' ? {
+                                        onChange: (event) => {
+                                            event.target.value = event.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,#/-]/g, '');
+                                        },
+                                    } : {})}
                                 />
                                 {errors[name] && (
                                     <span className="mt-1 block text-xs text-red-600" role="alert">

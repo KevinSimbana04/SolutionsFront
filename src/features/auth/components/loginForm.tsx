@@ -97,8 +97,14 @@ export function LoginForm() {
         <input
           type="text"
           placeholder="Ingresa tu usuario"
+          maxLength={50}
+          autoComplete="username"
           className="w-full border-b border-gray-300 py-2 text-main text-dark placeholder:text-gray-400 focus:outline-none focus:border-primary transition-colors bg-transparent"
-          {...register('userName')}
+          {...register('userName', {
+            onChange: (event) => {
+              event.target.value = event.target.value.replace(/[^a-zA-Z0-9_]/g, '');
+            },
+          })}
         />
         {errors.userName && <span className="text-red-500 text-xs mt-1 block">{errors.userName.message}</span>}
       </div>

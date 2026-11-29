@@ -125,7 +125,14 @@ export default function ClienteTable({ refreshKey = 0 }: ClienteTableProps) {
         }
 
         try {
-            const response = await clienteService.actualizarCliente(modal.cliente.clienteId, data);
+            const response = await clienteService.actualizarCliente(modal.cliente.clienteId, {
+                identificacion: modal.cliente.identificacion,
+                nombres: modal.cliente.nombres,
+                apellidos: modal.cliente.apellidos,
+                telefono: data.telefono,
+                correo: data.correo,
+                direccion: data.direccion,
+            });
             setClientes((actuales) =>
                 actuales.flatMap((cliente) => {
                     if (cliente.clienteId !== response.clienteId) return [cliente];
@@ -218,17 +225,18 @@ export default function ClienteTable({ refreshKey = 0 }: ClienteTableProps) {
                         <tr>
                             <th className="px-6 py-3">Nombre y apellido</th>
                             <th className="px-6 py-3">Usuario</th>
+                            <th className="px-6 py-3">Rol</th>
                             <th className="px-6 py-3">Estado de cuenta</th>
                             <th className="px-6 py-3 text-right">Opciones</th>
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-gray-100 text-main">
                         {isLoading ? (
-                            <tr><td colSpan={4} className="px-6 py-10 text-center text-gray-500">Cargando clientes...</td></tr>
+                            <tr><td colSpan={5} className="px-6 py-10 text-center text-gray-500">Cargando clientes...</td></tr>
                         ) : loadError ? (
-                            <tr><td colSpan={4} className="px-6 py-10 text-center text-gray-500">No se pudo cargar la lista. Usa «Actualizar» para intentarlo de nuevo.</td></tr>
+                            <tr><td colSpan={5} className="px-6 py-10 text-center text-gray-500">No se pudo cargar la lista. Usa «Actualizar» para intentarlo de nuevo.</td></tr>
                         ) : clientes.length === 0 ? (
-                            <tr><td colSpan={4} className="px-6 py-10 text-center text-gray-500">No se encontraron clientes.</td></tr>
+                            <tr><td colSpan={5} className="px-6 py-10 text-center text-gray-500">No se encontraron clientes.</td></tr>
                         ) : (
                             clientes.map((cliente) => (
                                 <tr key={cliente.clienteId} className="hover:bg-gray-50">
@@ -236,6 +244,9 @@ export default function ClienteTable({ refreshKey = 0 }: ClienteTableProps) {
                                         {cliente.nombres} {cliente.apellidos}
                                     </td>
                                     <td className="px-6 py-4 text-gray-600">{cliente.nombreUsuario}</td>
+                                    <td className="px-6 py-4 text-gray-600">
+                                        Cliente
+                                    </td>
                                     <td className="px-6 py-4">
                                         <span className={`inline-flex rounded-full px-2.5 py-1 text-xs font-semibold ${
                                             cliente.estadoCuenta ? "bg-green-100 text-green-700" : "bg-gray-100 text-gray-600"
@@ -403,14 +414,19 @@ export default function ClienteTable({ refreshKey = 0 }: ClienteTableProps) {
                                         <h4 className="mb-3 text-sm font-semibold text-dark">{title}</h4>
                                         <div className="grid gap-x-5 sm:grid-cols-2">
                                             {fields.map(({ name, label, type }) => {
+                                                const bloqueado = name === "identificacion" || name === "nombres" || name === "apellidos";
                                                 return (
                                                     <div className="mb-4" key={name}>
                                                         <label htmlFor={`editar-cliente-${name}`} className="mb-1 block text-label text-dark">{label}</label>
                                                         <input
                                                             id={`editar-cliente-${name}`}
                                                             type={type}
+                                                            readOnly={bloqueado}
                                                             aria-invalid={Boolean(errors[name])}
-                                                            className="w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                                                            className={`w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:outline-none ${bloqueado
+                                                                ? "cursor-not-allowed bg-gray-100 text-gray-500"
+                                                                : "focus:border-primary focus:ring-1 focus:ring-primary"
+                                                            }`}
                                                             {...register(name)}
                                                         />
                                                         {errors[name] && (

@@ -347,6 +347,8 @@ export default function EquipoForm({ onCreated }: EquipoFormProps) {
                                 id={`equipo-${name}`}
                                 type="text"
                                 aria-invalid={Boolean(errors[name])}
+                                maxLength={name === "marca" || name === "modelo" ? 50 : name === "numeroSerie" ? 30 : 50}
+                                inputMode={name === "numeroSerie" ? "text" : undefined}
                                 placeholder={
                                     name === "marca" ? "Marca del fabricante"
                                         : name === "modelo" ? "Modelo del equipo"
@@ -354,7 +356,15 @@ export default function EquipoForm({ onCreated }: EquipoFormProps) {
                                                 : "Color del equipo"
                                 }
                                 className={getInputClassName(Boolean(errors[name]))}
-                                {...register(name)}
+                                {...register(name, {
+                                    onChange: (event) => {
+                                        if (name === "modelo") {
+                                            event.target.value = event.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s]/g, "");
+                                        } else if (name === "marca" || name === "color") {
+                                            event.target.value = event.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, "");
+                                        }
+                                    },
+                                })}
                             />
                             {errors[name] && (
                                 <span className="mt-1 block text-xs text-red-600" role="alert">
@@ -380,7 +390,11 @@ export default function EquipoForm({ onCreated }: EquipoFormProps) {
                             aria-invalid={Boolean(errors.accesorios)}
                             placeholder="Accesorios que acompañan al equipo"
                             className={getInputClassName(Boolean(errors.accesorios))}
-                            {...register("accesorios")}
+                            {...register("accesorios", {
+                                onChange: (event) => {
+                                    event.target.value = event.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, "");
+                                },
+                            })}
                         />
                         {errors.accesorios && (
                             <span className="mt-1 block text-xs text-red-600" role="alert">
@@ -399,7 +413,11 @@ export default function EquipoForm({ onCreated }: EquipoFormProps) {
                             aria-invalid={Boolean(errors.fallaReportada)}
                             placeholder="Describe el problema indicado por el cliente."
                             className={getInputClassName(Boolean(errors.fallaReportada))}
-                            {...register("fallaReportada")}
+                            {...register("fallaReportada", {
+                                onChange: (event) => {
+                                    event.target.value = event.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, "");
+                                },
+                            })}
                         />
                         {errors.fallaReportada && (
                             <span className="mt-1 block text-xs text-red-600" role="alert">
@@ -418,7 +436,11 @@ export default function EquipoForm({ onCreated }: EquipoFormProps) {
                             aria-invalid={Boolean(errors.estadoFisicoInicial)}
                             placeholder="Describe rayones, golpes o daños visibles."
                             className={getInputClassName(Boolean(errors.estadoFisicoInicial))}
-                            {...register("estadoFisicoInicial")}
+                            {...register("estadoFisicoInicial", {
+                                onChange: (event) => {
+                                    event.target.value = event.target.value.replace(/[^a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]/g, "");
+                                },
+                            })}
                         />
                         {errors.estadoFisicoInicial && (
                             <span className="mt-1 block text-xs text-red-600" role="alert">
