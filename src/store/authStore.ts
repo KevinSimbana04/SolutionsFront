@@ -7,6 +7,7 @@ export interface User {
   id: number;
   name: string;
   fullName?: string;
+  displayName?: string;
   role: Rol;
   requiereCambioClave: boolean;
 }

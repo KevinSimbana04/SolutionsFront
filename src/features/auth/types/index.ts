@@ -8,6 +8,8 @@ export interface LoginCredentials {
 export interface AuthResponse {
   token: string | null;
   nombreUsuario: string;
+  nombres: string | null;
+  apellidos: string | null;
   rol: Rol;
   tiempoExpiracionMinutos: number;
   requiereCambioClave: boolean;
