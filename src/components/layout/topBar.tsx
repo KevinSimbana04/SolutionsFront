@@ -29,6 +29,7 @@ function formatSegment(segment: string): string {
 export default function TopBar({ category, title }: TopBarProps) {
     const location = useLocation();
     const { user } = useAuthStore();
+    const displayName = user?.fullName || user?.name;
 
     const currentRoute = ROUTE_CONFIG[location.pathname];
     const segments = location.pathname.split("/").filter(Boolean);
@@ -56,10 +57,10 @@ export default function TopBar({ category, title }: TopBarProps) {
                 </button>
                 <div className="h-6 w-px bg-gray-200 mx-1" />
                 <div
-                    title={user?.name || "Usuario"}
+                    title={displayName || "Usuario"}
                     className="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-sm cursor-default"
                 >
-                    {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
+                    {displayName ? displayName.charAt(0).toUpperCase() : "U"}
                 </div>
             </div>
         </header>

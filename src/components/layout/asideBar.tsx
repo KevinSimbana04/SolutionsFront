@@ -44,7 +44,8 @@ const NAVIGATION_CONFIG: NavSection[] = [
 export default function AsideBar() {
     const { user, logout } = useAuthStore();
     const navigate = useNavigate();
-    const displayName = user?.fullName || user?.name;
+    const fullName = user?.fullName || user?.name;
+    const displayName = user?.displayName || fullName;
 
     const handleLogout = () => {
         logout();
@@ -105,15 +106,18 @@ export default function AsideBar() {
                 </nav>
             </div>
             <div className="pt-4 border-t border-gray-200 flex items-center justify-between px-2">
-                <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-sm">
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
                         {displayName ? displayName.charAt(0).toUpperCase() : "U"}
                     </div>
-                    <div className="flex flex-col text-left">
-                        <span className="text-sm font-semibold text-dark leading-tight">
+                    <div className="flex min-w-0 flex-1 flex-col text-left">
+                        <span
+                            title={fullName || "Usuario"}
+                            className="truncate whitespace-nowrap text-sm font-semibold leading-tight text-dark"
+                        >
                             {displayName || "Usuario"}
                         </span>
-                        <span className="text-xs text-gray-400 leading-tight capitalize">
+                        <span className="truncate whitespace-nowrap text-xs leading-tight text-gray-400 capitalize">
                             {user?.role ? user.role.toLowerCase() : "Sin rol"}
                         </span>
                     </div>
