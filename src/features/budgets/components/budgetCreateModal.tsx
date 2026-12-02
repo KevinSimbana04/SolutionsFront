@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { useFieldArray, useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { LuPlus, LuTrash2, LuX } from "react-icons/lu";
+import { LuPlus, LuTrash2 } from "react-icons/lu";
 import { toast } from "react-toastify";
 
 import { diagnosticoService } from "@/features/diagnosis/api/diagnosis.service";
@@ -119,52 +119,34 @@ export default function BudgetCreateModal({
     return (
 
         <ModalShell
-            title="Registrar avance de reparación"
+            title="Emitir presupuesto"
             subtitle={`Orden ${codigoOrden}`}
             onClose={() => {
                 if (!isSubmitting) onClose();
             }}
         >
-                <div className="mb-6 flex items-start justify-between gap-4">
-                    <div>
-                        <h2 id="crear-presupuesto-title" className="text-h2 text-dark">
-                            Emitir presupuesto
-                        </h2>
-                        <p className="mt-1 text-footer text-gray-500">Orden {codigoOrden}</p>
-                    </div>
+            {isLoadingDiagnostico ? (
+                <p className="py-8 text-center text-main text-gray-500">
+                    Cargando el diagnóstico técnico...
+                </p>
+            ) : diagnosticoError || !diagnostico ? (
+                <div className="py-5 text-center">
+                    <p className="mb-4 text-main text-red-600">
+                        No se pudo cargar el diagnóstico. Es necesario consultarlo antes de emitir el presupuesto.
+                    </p>
                     <button
                         type="button"
-                        onClick={onClose}
-                        disabled={isSubmitting}
-                        aria-label="Cerrar formulario de presupuesto"
-                        className="rounded-md p-2 text-gray-500 hover:bg-gray-100 hover:text-dark disabled:cursor-not-allowed disabled:opacity-50"
+                        onClick={() => {
+                            setIsLoadingDiagnostico(true);
+                            setDiagnosticoError(false);
+                            setDiagnosticoReloadKey((key) => key + 1);
+                        }}
+                        className="rounded-lg border border-gray-300 px-4 py-2 text-main font-medium text-gray-700 hover:bg-gray-50"
                     >
-                        <LuX className="h-5 w-5" />
+                        Reintentar
                     </button>
                 </div>
-
-                {isLoadingDiagnostico ? (
-                    <p className="py-8 text-center text-main text-gray-500">
-                        Cargando el diagnóstico técnico...
-                    </p>
-                ) : diagnosticoError || !diagnostico ? (
-                    <div className="py-5 text-center">
-                        <p className="mb-4 text-main text-red-600">
-                            No se pudo cargar el diagnóstico. Es necesario consultarlo antes de emitir el presupuesto.
-                        </p>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setIsLoadingDiagnostico(true);
-                                setDiagnosticoError(false);
-                                setDiagnosticoReloadKey((key) => key + 1);
-                            }}
-                            className="rounded-lg border border-gray-300 px-4 py-2 text-main font-medium text-gray-700 hover:bg-gray-50"
-                        >
-                            Reintentar
-                        </button>
-                    </div>
-                ) : (
+            ) : (
                 <form onSubmit={handleSubmit(emitir)} className="space-y-6">
                     <section className="space-y-3 rounded-lg bg-sky-50 p-4 text-main text-sky-950">
                         <div>
