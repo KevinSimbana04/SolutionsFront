@@ -10,6 +10,7 @@ import type {
     PaginaResponse,
     ResumenOrdenClienteResponse,
 } from "../types";
+import type { OrderDeliveryRequest } from "../types/orderDelivery.types";
 
 type FiltrosBandejaTecnico = Pick<
     FiltroOrden,
@@ -26,6 +27,10 @@ type ConsultaGlobalOrdenesParams = Pick<
 };
 
 export const ordenService = {
+    entregarEquipo: async (ordenId: number, data: OrderDeliveryRequest): Promise<OrdenResponse> => {
+        const response = await apiClient.patch<OrdenResponse>(`/ordenes/${ordenId}/entregar`, data);
+        return response.data;
+    },
     crearOrden: async (data: CrearOrdenRequest): Promise<OrdenResponse> => {
         const response = await apiClient.post<OrdenResponse>("/ordenes", data);
         return response.data;

@@ -22,3 +22,26 @@ export interface EquipoResponse extends EquipoRequest {
     cedulaCliente: string;
     mensaje: string | null;
 }
+
+export interface EquipmentHistoryItem {
+    ordenId: number;
+    codigoOrden: string;
+    estadoOrden: string;
+    fechaRecepcion: string;
+    fechaEntrega: string | null;
+    fallaReportada: string;
+    diagnosticoAplicado: string;
+    repuestosSustituidos: string[];
+    diasGarantia: number;
+    fechaFinGarantia: string | null;
+    garantiaActiva: boolean;
+}
+
+export interface EquipmentHistoryResponse {
+    equipoId: number;
+    marca: string;
+    modelo: string;
+    numeroSerie: string;
+    tipoEquipo: string;
+    reparacionesFinalizadas: EquipmentHistoryItem[];
+}

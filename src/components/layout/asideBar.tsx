@@ -23,6 +23,7 @@ const NAVIGATION_CONFIG: NavSection[] = [
             { name: "Panel general", to: "/admin/home", icon: LuLayoutDashboard, roles: ["ADMINISTRADOR"] },
             { name: "Usuarios", to: "/admin/user", icon: LuUsers, roles: ["ADMINISTRADOR"] },
             { name: "Órdenes", to: "/admin/orders", icon: LuClipboardList, roles: ["ADMINISTRADOR"] },
+            { name: "Cobros y pagos", to: "/admin/payments", icon: LuHistory, roles: ["ADMINISTRADOR"] },
             { name: "Inicio", to: "/administrativo/home", icon: LuLayoutDashboard, roles: ["ADMINISTRATIVO"] },
             { name: "Clientes", to: "/administrativo/customer", icon: LuUsers, roles: ["ADMINISTRATIVO"] },
             { name: "Equipos", to: "/administrativo/equipment", icon: GrCubes, roles: ["ADMINISTRATIVO"] },
@@ -32,6 +33,8 @@ const NAVIGATION_CONFIG: NavSection[] = [
             { name: "En proceso", to: "/tecnico/ordenes", icon: LuClipboardList, roles: ["TECNICO"] },
             { name: "Finalizadas", to: "/tecnico/finalizadas", icon: LuHistory, roles: ["TECNICO"] },
             { name: "Mis órdenes", to: "/cliente/home", icon: LuClipboardList, roles: ["CLIENTE"] },
+            { name: "Mis pagos", to: "/cliente/payments", icon: LuHistory, roles: ["CLIENTE"] },
+            { name: "Mis equipos", to: "/cliente/equipments", icon: GrCubes, roles: ["CLIENTE"] },
         ],
     },
     {
