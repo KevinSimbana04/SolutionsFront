@@ -13,11 +13,7 @@ import {
     type RegistrarAvanceReparacionFormInput,
 } from "../schema/repair.schema";
 
-import { getErrorMessage } from "@/utils/error.utils"
-<<<<<<< HEAD
-=======
-
->>>>>>> a6c54fb (Flujo de Pagos y reseñas)
+import { getErrorMessage } from "@/utils/error.utils";
 interface RepairFormProps {
     ordenId: number;
     codigoOrden: string;

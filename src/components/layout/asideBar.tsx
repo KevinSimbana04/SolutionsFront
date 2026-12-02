@@ -27,7 +27,7 @@ const NAVIGATION_CONFIG: NavSection[] = [
             { name: "Inicio", to: "/administrativo/home", icon: LuLayoutDashboard, roles: ["ADMINISTRATIVO"] },
             { name: "Clientes", to: "/administrativo/customer", icon: LuUsers, roles: ["ADMINISTRATIVO"] },
             { name: "Equipos", to: "/administrativo/equipment", icon: GrCubes, roles: ["ADMINISTRATIVO"] },
-            {name: "Órdenes", to: "/administrativo/order", icon: GrCubes, roles: ["ADMINISTRATIVO"]},
+            {name: "Órdenes", to: "/administrativo/order", icon: LuClipboardList, roles: ["ADMINISTRATIVO"]},
             { name: "Pagos y entregas", to: "/administrativo/payments", icon: LuHistory, roles: ["ADMINISTRATIVO"] },
             { name: "Inicio", to: "/tecnico/home", icon: LuLayoutDashboard, roles: ["TECNICO"] },
             { name: "En proceso", to: "/tecnico/ordenes", icon: LuClipboardList, roles: ["TECNICO"] },
