@@ -27,6 +27,10 @@ import TechnicalFinishedOrders from '@/features/orders/components/technicalOrder
 
 //Paginas de Cliente
 import CustomerHome from '@/pages/Customer/customerHome';
+import AdminPaymentsPage from '@/pages/Admin/adminPayments';
+import AdminisPaymentsPage from '@/pages/Adminis/adminisPayments';
+import CustomerPaymentsPage from '@/pages/Customer/customerPayments';
+import CustomerEquipmentsPage from '@/pages/Customer/customerEquipments';
 
 interface PageWrapperProps {
   title: string;
@@ -53,6 +57,7 @@ export function AppRouter() {
              <Route path="/admin/user" element={<PageWrapper title="Usuarios"><AdminUser /></PageWrapper>} />
              <Route path="/admin/setting" element={<PageWrapper title="Configuración"><AdminSetting/></PageWrapper>} />
              <Route path="/admin/orders" element={<PageWrapper title="Órdenes de trabajo"><AdminOrdersPage /></PageWrapper>} />
+             <Route path="/admin/payments" element={<PageWrapper title="Cobros y pagos"><AdminPaymentsPage /></PageWrapper>} />
           </Route>
         </Route>
 
@@ -63,6 +68,7 @@ export function AppRouter() {
             <Route path="/administrativo/customer" element={<PageWrapper title="Clientes"><AdminisCustomerPage/></PageWrapper>} />
             <Route path="/administrativo/equipment" element={<PageWrapper title="Equipos"><AdminisEquipmentPage/></PageWrapper>}/>
             <Route path="/administrativo/order" element={<PageWrapper title="Órdenes"><AdminisOrderPage/></PageWrapper>} />
+            <Route path="/administrativo/payments" element={<PageWrapper title="Pagos y entregas"><AdminisPaymentsPage /></PageWrapper>} />
           </Route>
         </Route>
         
@@ -78,6 +84,8 @@ export function AppRouter() {
         <Route element={<ProtectedRoute allowedRoles={['CLIENTE']} />}>
           <Route element={<DashboardLayout />}>
              <Route path="/cliente/home" element={<PageWrapper title="Mis órdenes de trabajo"><CustomerHome /></PageWrapper>} />
+             <Route path="/cliente/payments" element={<PageWrapper title="Mis pagos"><CustomerPaymentsPage /></PageWrapper>} />
+             <Route path="/cliente/equipments" element={<PageWrapper title="Mis equipos"><CustomerEquipmentsPage /></PageWrapper>} />
           </Route>
         </Route> 
 

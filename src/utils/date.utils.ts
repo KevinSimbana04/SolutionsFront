@@ -21,3 +21,7 @@ export function getTodayLocalDate(): string {
     const dia = String(hoy.getDate()).padStart(2, "0");
     return `${anio}-${mes}-${dia}`;
 }
+
+export function formatCurrency(amount: number): string {
+    return `$${Number.isFinite(amount) ? amount.toFixed(2) : "0.00"}`;
+}

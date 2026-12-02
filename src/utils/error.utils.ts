@@ -9,3 +9,5 @@ export function getErrorMessage(
     }
     return fallback;
 }
+
+export const extractErrorMessage = getErrorMessage;

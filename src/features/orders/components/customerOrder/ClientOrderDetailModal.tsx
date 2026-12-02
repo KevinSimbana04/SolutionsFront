@@ -6,6 +6,7 @@ import ClientBudgetPanel from "@/features/budgets/components/clientBudget/client
 import { formatearFecha } from "@/utils/date.utils";
 import { ESTADOS_CON_PRESUPUESTO } from "../../constants/orderStatus";
 import type { DetalleOrdenClienteResponse, ResumenOrdenClienteResponse } from "../../types";
+import OrderReviewSection from "@/features/reviews/components/OrderReviewSection";
 
 interface ClientOrderDetailModalProps {
     orden: ResumenOrdenClienteResponse;
@@ -42,6 +43,11 @@ export default function ClientOrderDetailModal({
             <div className="mb-4">
                 <OrderStatusBadge estado={estadoActual} />
             </div>
+            <OrderReviewSection
+                ordenId={orden.ordenId}
+                codigoOrden={orden.codigo}
+                isEligible={estadoActual === "ENTREGADO"}
+            />
 
             {!isLoading && !loadError && detalle && (
                 <div className="mb-6 flex gap-2 border-b border-gray-200">

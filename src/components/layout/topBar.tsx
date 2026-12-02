@@ -11,15 +11,18 @@ const ROUTE_CONFIG: Record<string, { category: string; title: string }> = {
     "/admin/home": { category: "Operación", title: "Panel general" },
     "/admin/user": { category: "Operación", title: "Usuarios" },
     "/admin/setting": { category: "Administración", title: "Configuración" },
+    "/admin/payments": { category: "Operación", title: "Cobros y pagos" },
 
     "/administrativo/home": { category: "Operación", title: "Panel general" },
     "/administrativo/customer": { category: "Operación", title: "Clientes" },
     "/administrativo/equipment": { category: "Operación", title: "Equipos" },
+    "/administrativo/payments": { category: "Operación", title: "Pagos y entregas" },
 
     "/admin/orders": { category: "Operación", title: "Órdenes de trabajo" },
     "/administrativo/order": { category: "Operación", title: "Órdenes de trabajo" },
     "/tecnico/home": { category: "Taller", title: "Bandeja de trabajo" },
-     "/cliente/home": { category: "Mi cuenta", title: "Mis reparaciones" },
+    "/cliente/home": { category: "Mi cuenta", title: "Mis reparaciones" },
+    "/cliente/payments": { category: "Mi cuenta", title: "Mis pagos" },
 };
 
 function formatSegment(segment: string): string {
