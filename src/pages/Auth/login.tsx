@@ -1,4 +1,5 @@
 import { LoginForm } from '@/features/auth/components/loginForm';
+import loginImage from '@/assets/login_img.png';
 
 export default function Login() {
   return (
@@ -25,7 +26,14 @@ export default function Login() {
 
         <div className="hidden lg:block h-6" />
       </div>
-      <div className="hidden lg:flex lg:w-1/2 bg-primary" />
+      <div className="hidden lg:block lg:w-1/2 overflow-hidden">
+        <img
+          src={loginImage}
+          alt=""
+          aria-hidden="true"
+          className="h-full w-full object-cover"
+        />
+      </div>
     </div>
   );
 }
