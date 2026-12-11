@@ -1,5 +1,11 @@
 import { apiClient } from '@/lib/axios'; 
-import type { LoginCredentials, AuthResponse, ActivarCuentaRequest } from '../types';
+import type {
+  LoginCredentials,
+  AuthResponse,
+  ActivarCuentaRequest,
+  ForgotPasswordRequest,
+  ResetPasswordRequest,
+} from '../types';
 
 export const authService = {
   login: async (credentials: LoginCredentials): Promise<AuthResponse> => {
@@ -24,6 +30,20 @@ export const authService = {
     nuevoUsuario?: string;
   }): Promise<{ mensaje: string }> => {
     const response = await apiClient.post<{ mensaje: string }>('/auth/configurar-credenciales', data);
+    return response.data;
+  },
+
+  solicitarRecuperacionContrasena: async (
+    data: ForgotPasswordRequest
+  ): Promise<{ mensaje: string }> => {
+    const response = await apiClient.post<{ mensaje: string }>('/auth/olvide-contrasena', data);
+    return response.data;
+  },
+
+  restablecerContrasena: async (
+    data: ResetPasswordRequest
+  ): Promise<{ mensaje: string }> => {
+    const response = await apiClient.post<{ mensaje: string }>('/auth/restablecer-contrasena', data);
     return response.data;
   },
 };

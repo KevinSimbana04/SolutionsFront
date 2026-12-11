@@ -1,9 +1,14 @@
 import axios from "axios";
 import { zodResolver } from "@hookform/resolvers/zod";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
+import { LuTicketCheck } from "react-icons/lu";
 import { clienteService } from "../api/customer.service";
 import { clienteSchema, type ClienteFormData } from "../schema/customer.schema";
+import TicketCustomerCreateModal, {
+    type TicketCustomerData,
+} from "./TicketCustomerCreateModal";
 
 const datosCliente = [
     { name: "identificacion", label: "Identificación", type: "text", placeholder: "Número de identificación del cliente" },
@@ -22,10 +27,13 @@ interface ClienteFormProps {
 }
 
 export default function ClienteForm({ onCreated }: ClienteFormProps) {
+    const [showTicketModal, setShowTicketModal] = useState(false);
+
     const {
         register,
         handleSubmit,
         reset,
+        setValue,
         formState: { errors, isSubmitting },
     } = useForm<ClienteFormData>({
         resolver: zodResolver(clienteSchema),
@@ -38,6 +46,29 @@ export default function ClienteForm({ onCreated }: ClienteFormProps) {
             direccion: "",
         },
     });
+
+    const cargarDatosTicket = (data: TicketCustomerData) => {
+        setValue("identificacion", data.identificacion, {
+            shouldDirty: true,
+            shouldValidate: true,
+        });
+        setValue("nombres", data.nombres, {
+            shouldDirty: true,
+            shouldValidate: true,
+        });
+        setValue("apellidos", data.apellidos, {
+            shouldDirty: true,
+            shouldValidate: true,
+        });
+        setValue("telefono", data.telefono, {
+            shouldDirty: true,
+            shouldValidate: true,
+        });
+        setValue("correo", data.correo, {
+            shouldDirty: true,
+            shouldValidate: true,
+        });
+    };
 
     const onSubmit = async (data: ClienteFormData) => {
         try {
@@ -57,10 +88,22 @@ export default function ClienteForm({ onCreated }: ClienteFormProps) {
 
     return (
         <section className="w-full overflow-hidden rounded-xl bg-white p-6 shadow-sm sm:p-8">
-            <h1 className="text-h1 text-dark">Registrar cliente</h1>
-            <p className="mb-6 mt-1 text-footer text-gray-500">
-                Completa los datos para crear una cuenta de cliente.
-            </p>
+            <div className="mb-6 flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <h1 className="text-h1 text-dark">Registrar cliente</h1>
+                    <p className="mt-1 text-footer text-gray-500">
+                        Completa los datos para crear una cuenta de cliente.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => setShowTicketModal(true)}
+                    className="inline-flex items-center gap-2 rounded-lg border border-primary px-4 py-2.5 text-main font-medium text-primary transition-colors hover:bg-primary/5"
+                >
+                    <LuTicketCheck className="h-4 w-4" />
+                    Registrar cliente con ticket
+                </button>
+            </div>
 
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
                 <section aria-labelledby="cliente-datos-title" className="mb-5">
@@ -161,6 +204,13 @@ export default function ClienteForm({ onCreated }: ClienteFormProps) {
                     </button>
                 </div>
             </form>
+
+            {showTicketModal && (
+                <TicketCustomerCreateModal
+                    onClose={() => setShowTicketModal(false)}
+                    onLoadCustomer={cargarDatosTicket}
+                />
+            )}
         </section>
     );
 }

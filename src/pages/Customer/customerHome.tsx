@@ -1,9 +1,9 @@
-import ClientOrderList from "@/features/orders/components/customerOrder/clientOrderList";
+import ProfilePage from "@/pages/Profile/profilePage";
 
 export default function CustomerHome() {
     return (
         <div className="w-full space-y-8">
-            <ClientOrderList />
+            <ProfilePage />
         </div>
     );
 }

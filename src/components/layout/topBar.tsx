@@ -1,4 +1,4 @@
-import { useLocation } from "react-router-dom";
+import { useLocation, useNavigate } from "react-router-dom";
 import { LuBell, LuChevronRight } from "react-icons/lu";
 import { useAuthStore } from "@/store/authStore";
 
@@ -12,17 +12,21 @@ const ROUTE_CONFIG: Record<string, { category: string; title: string }> = {
     "/admin/user": { category: "Operación", title: "Usuarios" },
     "/admin/setting": { category: "Administración", title: "Configuración" },
     "/admin/payments": { category: "Operación", title: "Cobros y pagos" },
+    "/admin/chatbot": { category: "Operación", title: "Supervisión del chatbot" },
+    "/admin/statistics": { category: "Operación", title: "Estadísticas" },
 
     "/administrativo/home": { category: "Operación", title: "Panel general" },
     "/administrativo/customer": { category: "Operación", title: "Clientes" },
     "/administrativo/equipment": { category: "Operación", title: "Equipos" },
     "/administrativo/payments": { category: "Operación", title: "Pagos y entregas" },
+    "/administrativo/chatbot": { category: "Operación", title: "Bandeja del chatbot" },
 
     "/admin/orders": { category: "Operación", title: "Órdenes de trabajo" },
     "/administrativo/order": { category: "Operación", title: "Órdenes de trabajo" },
     "/tecnico/home": { category: "Taller", title: "Bandeja de trabajo" },
-    "/cliente/home": { category: "Mi cuenta", title: "Mis reparaciones" },
+    "/cliente/home": { category: "Mi cuenta", title: "Mi perfil" },
     "/cliente/payments": { category: "Mi cuenta", title: "Mis pagos" },
+    "/perfil": { category: "Mi cuenta", title: "Mi perfil" },
 };
 
 function formatSegment(segment: string): string {
@@ -31,6 +35,7 @@ function formatSegment(segment: string): string {
 
 export default function TopBar({ category, title }: TopBarProps) {
     const location = useLocation();
+    const navigate = useNavigate();
     const { user } = useAuthStore();
     const displayName = user?.fullName || user?.name;
 
@@ -59,12 +64,15 @@ export default function TopBar({ category, title }: TopBarProps) {
                     <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full ring-2 ring-white" />
                 </button>
                 <div className="h-6 w-px bg-gray-200 mx-1" />
-                <div
+                <button
+                    type="button"
+                    onClick={() => navigate("/perfil")}
                     title={displayName || "Usuario"}
-                    className="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-sm cursor-default"
+                    aria-label="Abrir mi perfil"
+                    className="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-sm hover:bg-primary/20 transition-colors"
                 >
                     {displayName ? displayName.charAt(0).toUpperCase() : "U"}
-                </div>
+                </button>
             </div>
         </header>
     );

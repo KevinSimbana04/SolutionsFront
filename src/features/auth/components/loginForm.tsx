@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
 import { FaRegEye, FaRegEyeSlash } from 'react-icons/fa';
 import { isAxiosError } from 'axios';
@@ -110,6 +110,15 @@ export function LoginForm() {
           </button>
         </div>
         {errors.password && <span className="text-red-500 text-xs mt-1 block">{errors.password.message}</span>}
+      </div>
+
+      <div className="mt-3 text-right">
+        <Link
+          to="/olvide-contrasena"
+          className="text-sm text-primary hover:text-primary-hover font-medium"
+        >
+          ¿Olvidaste tu contraseña?
+        </Link>
       </div>
 
       <button
