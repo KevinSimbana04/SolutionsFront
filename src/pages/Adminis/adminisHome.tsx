@@ -1,5 +1,8 @@
+import ProfilePage from "@/pages/Profile/profilePage";
 export default function AdminisHome() {
     return (
-        <h1 className="text-h1 text-dark color-primary">Administrativo</h1>
-    )
+        <div className="w-full space-y-8">
+            <ProfilePage />
+        </div>
+    );
 }

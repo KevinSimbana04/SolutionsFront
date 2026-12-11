@@ -1,10 +1,9 @@
-
+import ProfilePage from "@/pages/Profile/profilePage";
 
 export default function TechnicalHome() {
     return (
-        <div>
-            <h1>Tecnico</h1>
-
+        <div className="w-full space-y-8">
+            <ProfilePage />
         </div>
     );
 }

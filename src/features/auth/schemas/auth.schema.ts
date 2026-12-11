@@ -49,7 +49,36 @@ export const actualizarContraseniaSchema = z
         path: ['nuevaContrasenia'],
     });
 
+export const forgotPasswordSchema = z.object({
+    correo: z
+        .string()
+        .trim()
+        .min(1, { message: 'El correo electrónico es obligatorio' })
+        .email({ message: 'Ingrese un correo electrónico válido' }),
+});
+
+export const resetPasswordSchema = z
+    .object({
+        nuevaContrasenia: z
+            .string()
+            .min(8, { message: 'La contraseña debe tener al menos 8 caracteres' })
+            .regex(/[a-z]/, { message: 'Debe contener al menos una letra minúscula' })
+            .regex(/[A-Z]/, { message: 'Debe contener al menos una letra mayúscula' })
+            .regex(/[0-9]/, { message: 'Debe contener al menos un número' })
+            .regex(/[@$!%*?&#._-]/, {
+                message: 'Debe contener al menos un carácter especial (ej. !@#$%)',
+            }),
+        confirmacionContrasenia: z
+            .string()
+            .min(1, { message: 'Debes confirmar la contraseña' }),
+    })
+    .refine((data) => data.nuevaContrasenia === data.confirmacionContrasenia, {
+        message: 'Las contraseñas no coinciden',
+        path: ['confirmacionContrasenia'],
+    });
 
 export type LoginFormData = z.infer<typeof loginSchema>;
 export type ActivarCuentaFormData = z.infer<typeof activarCuentaSchema>;
 export type ActualizarContraseniaFormData = z.infer<typeof actualizarContraseniaSchema>;
+export type ForgotPasswordFormData = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>;

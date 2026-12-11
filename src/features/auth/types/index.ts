@@ -20,3 +20,13 @@ export interface AuthResponse {
 export interface ActivarCuentaRequest {
   token: string;
 }
+
+export interface ForgotPasswordRequest {
+  correo: string;
+}
+
+export interface ResetPasswordRequest {
+  token: string;
+  nuevaContrasenia: string;
+  confirmacionContrasenia: string;
+}

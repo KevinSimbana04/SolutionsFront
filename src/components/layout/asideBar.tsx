@@ -1,4 +1,4 @@
-import { LuLayoutDashboard, LuUsers, LuSettings, LuLogOut, LuClipboardList, LuHistory } from "react-icons/lu";
+import { LuLayoutDashboard, LuUsers, LuSettings, LuLogOut, LuClipboardList, LuHistory, LuMessageCircle, LuChartNoAxesCombined } from "react-icons/lu";
 import { GrCubes } from "react-icons/gr";
 import { NavLink, useNavigate } from "react-router-dom";
 import { useAuthStore, type Rol } from "@/store/authStore";
@@ -24,21 +24,25 @@ const NAVIGATION_CONFIG: NavSection[] = [
             { name: "Usuarios", to: "/admin/user", icon: LuUsers, roles: ["ADMINISTRADOR"] },
             { name: "Órdenes", to: "/admin/orders", icon: LuClipboardList, roles: ["ADMINISTRADOR"] },
             { name: "Cobros y pagos", to: "/admin/payments", icon: LuHistory, roles: ["ADMINISTRADOR"] },
+            { name: "Chatbot", to: "/admin/chatbot", icon: LuMessageCircle, roles: ["ADMINISTRADOR"] },
+            { name: "Estadísticas", to: "/admin/statistics", icon: LuChartNoAxesCombined, roles: ["ADMINISTRADOR"] },
             { name: "Inicio", to: "/administrativo/home", icon: LuLayoutDashboard, roles: ["ADMINISTRATIVO"] },
             { name: "Clientes", to: "/administrativo/customer", icon: LuUsers, roles: ["ADMINISTRATIVO"] },
             { name: "Equipos", to: "/administrativo/equipment", icon: GrCubes, roles: ["ADMINISTRATIVO"] },
             {name: "Órdenes", to: "/administrativo/order", icon: LuClipboardList, roles: ["ADMINISTRATIVO"]},
             { name: "Pagos y entregas", to: "/administrativo/payments", icon: LuHistory, roles: ["ADMINISTRATIVO"] },
+            { name: "Chatbot", to: "/administrativo/chatbot", icon: LuMessageCircle, roles: ["ADMINISTRATIVO"] },
             { name: "Inicio", to: "/tecnico/home", icon: LuLayoutDashboard, roles: ["TECNICO"] },
             { name: "En proceso", to: "/tecnico/ordenes", icon: LuClipboardList, roles: ["TECNICO"] },
             { name: "Finalizadas", to: "/tecnico/finalizadas", icon: LuHistory, roles: ["TECNICO"] },
-            { name: "Mis órdenes", to: "/cliente/home", icon: LuClipboardList, roles: ["CLIENTE"] },
+            { name: "Mis órdenes", to: "/cliente/orders", icon: LuClipboardList, roles: ["CLIENTE"] },
             { name: "Mis pagos", to: "/cliente/payments", icon: LuHistory, roles: ["CLIENTE"] },
             { name: "Mis equipos", to: "/cliente/equipments", icon: GrCubes, roles: ["CLIENTE"] },
+
         ],
     },
     {
-        title: "ADMINISTRACIÓN",
+        title: "ADMINISTRACIÓN",    
         items: [
             { name: "Configuración", to: "/admin/setting", icon: LuSettings, roles: ["ADMINISTRADOR"] },
         ],
@@ -110,7 +114,13 @@ export default function AsideBar() {
                 </nav>
             </div>
             <div className="pt-4 border-t border-gray-200 flex items-center justify-between px-2">
-                <div className="flex min-w-0 flex-1 items-center gap-3">
+                <button
+                    type="button"
+                    onClick={() => navigate("/perfil")}
+                    title="Abrir mi perfil"
+                    aria-label="Abrir mi perfil"
+                    className="flex min-w-0 flex-1 items-center gap-3 rounded-lg p-1 text-left hover:bg-surface transition-colors"
+                >
                     <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-sm font-bold text-primary">
                         {displayName ? displayName.charAt(0).toUpperCase() : "U"}
                     </div>
@@ -125,7 +135,7 @@ export default function AsideBar() {
                             {user?.role ? user.role.toLowerCase() : "Sin rol"}
                         </span>
                     </div>
-                </div>
+                </button>
                 <button
                     onClick={handleLogout}
                     title="Cerrar sesión"
