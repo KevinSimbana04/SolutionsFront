@@ -1,5 +1,6 @@
-import { LuCalendarDays, LuFilterX, LuLoaderCircle, LuSearch } from "react-icons/lu";
+import { LuFilterX, LuLoaderCircle, LuSearch } from "react-icons/lu";
 
+import ModalShell from "@/components/ui/ModalShell";
 import { ESTADOS_ORDEN, formatearEstado } from "@/features/orders/constants/orderStatus";
 import type { AdminPaymentFilters } from "@/features/payments/api/payment.service";
 
@@ -11,6 +12,7 @@ interface AdminPaymentsFiltersFormProps {
     onSubmit: () => void;
     onSetPeriod: (period: "today" | "week" | "month") => void;
     onReset: () => void;
+    onClose: () => void;
 }
 
 export default function AdminPaymentsFiltersForm({
@@ -21,20 +23,23 @@ export default function AdminPaymentsFiltersForm({
     onSubmit,
     onSetPeriod,
     onReset,
+    onClose,
 }: AdminPaymentsFiltersFormProps) {
     return (
-        <form
-            onSubmit={(event) => {
-                event.preventDefault();
-                onSubmit();
-            }}
-            className="space-y-4 rounded-xl border border-gray-200 bg-white p-4 shadow-sm sm:p-5"
-            noValidate
+        <ModalShell
+            title="Filtrar"
+            subtitle="Selecciona el período que deseas consultar."
+            onClose={onClose}
+            maxWidthClass="max-w-4xl"
         >
-            <div className="flex items-center gap-2">
-                <LuCalendarDays aria-hidden="true" className="h-5 w-5 text-primary" />
-                <h2 className="text-h3 text-dark">Filtrar movimientos</h2>
-            </div>
+            <form
+                onSubmit={(event) => {
+                    event.preventDefault();
+                    onSubmit();
+                }}
+                className="space-y-4"
+                noValidate
+            >
             <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
                 <div>
                     <label htmlFor="payment-start-date" className="text-label text-dark">Desde</label>
@@ -159,6 +164,7 @@ export default function AdminPaymentsFiltersForm({
                     </button>
                 </div>
             </div>
-        </form>
+            </form>
+        </ModalShell>
     );
 }

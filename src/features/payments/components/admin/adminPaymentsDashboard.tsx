@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 import { toast } from "react-toastify";
+import { LuFilter } from "react-icons/lu";
 
 import { paymentApi, type AdminPaymentFilters } from "@/features/payments/api/payment.service";
 import type { AdminPaymentsResponse } from "@/features/payments/types";
@@ -25,21 +26,24 @@ export default function AdminPaymentsDashboard() {
     const [loadError, setLoadError] = useState(false);
     const [dateRangeError, setDateRangeError] = useState("");
     const [filters, setFilters] = useState<AdminPaymentFilters>(initialFilters);
+    const [filtersOpen, setFiltersOpen] = useState(false);
     const [selected, setSelected] = useState<PaymentAction | null>(null);
 
     const load = useCallback(async (next: AdminPaymentFilters) => {
         if (next.fechaInicio && next.fechaFin && next.fechaInicio > next.fechaFin) {
             setDateRangeError("La fecha de inicio debe ser anterior o igual a la fecha de fin.");
-            return;
+            return false;
         }
         setDateRangeError("");
         setLoading(true);
         setLoadError(false);
         try {
             setData(await paymentApi.getAdminPayments(next));
+            return true;
         } catch (error) {
             setLoadError(true);
             toast.error(extractErrorMessage(error));
+            return false;
         } finally {
             setLoading(false);
         }
@@ -87,29 +91,47 @@ export default function AdminPaymentsDashboard() {
         void load(next);
     };
 
+    const submitFilters = async () => {
+        const loaded = await load(filters);
+        if (loaded) setFiltersOpen(false);
+    };
+
     const noResults = !loading && data?.ordenes.length === 0;
 
     return (
         <section className="space-y-6">
-            <header>
-                <p className="text-footer font-semibold uppercase tracking-wide text-primary">Gestión financiera</p>
-                <h1 className="mt-1 text-h1 text-dark">Cobros y saldos pendientes</h1>
-                <p className="mt-2 text-main text-gray-500">
-                    Revisa los movimientos del taller y las cuentas por cobrar.
-                </p>
+            <header className="flex flex-wrap items-start justify-between gap-4">
+                <div>
+                    <p className="text-footer font-semibold uppercase tracking-wide text-primary">Gestión financiera</p>
+                    <h1 className="mt-1 text-h1 text-dark">Cobros y saldos pendientes</h1>
+                    <p className="mt-2 text-main text-gray-500">
+                        Revisa los movimientos del taller y las cuentas por cobrar.
+                    </p>
+                </div>
+                <button
+                    type="button"
+                    onClick={() => setFiltersOpen(true)}
+                    className="inline-flex items-center gap-2 rounded-lg border border-primary/30 bg-white px-4 py-2 text-main font-semibold text-primary shadow-sm hover:bg-primary/5"
+                >
+                    <LuFilter aria-hidden="true" className="h-4 w-4" />
+                    Filtrar
+                </button>
             </header>
 
             <AdminPaymentsMetrics data={data} />
 
-            <AdminPaymentsFiltersForm
-                filters={filters}
-                loading={loading}
-                dateRangeError={dateRangeError}
-                onFiltersChange={setFilters}
-                onSubmit={() => void load(filters)}
-                onSetPeriod={setPeriod}
-                onReset={resetFilters}
-            />
+            {filtersOpen && (
+                <AdminPaymentsFiltersForm
+                    filters={filters}
+                    loading={loading}
+                    dateRangeError={dateRangeError}
+                    onFiltersChange={setFilters}
+                    onSubmit={() => void submitFilters()}
+                    onSetPeriod={setPeriod}
+                    onReset={resetFilters}
+                    onClose={() => setFiltersOpen(false)}
+                />
+            )}
 
             {loadError && !data && (
                 <AdminPaymentsLoadError onRetry={() => void load(filters)} />
