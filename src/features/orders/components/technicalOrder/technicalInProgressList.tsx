@@ -15,10 +15,16 @@ import {
     ESTADOS_HABILITADOS_REPARACION,
     ESTADOS_ORDEN_FINALIZADA,
 } from "@/features/orders/constants/orderStatus";
-import OrderStatusBadge from "@/components/ui/OrderStatusBadge"
+import OrderStatusBadge from "@/components/ui/OrderStatusBadge";
+import SearchBar from "@/components/ui/SearchBar";
 
+interface TechnicalInProgressListProps {
+    refreshKey?: number;
+}
 
-export default function TechnicalInProgressList() {
+export default function TechnicalInProgressList({
+    refreshKey = 0,
+}: TechnicalInProgressListProps) {
     const [ordenes, setOrdenes] = useState<OrdenResponse[]>([]);
     const [ordenSeleccionadaId, setOrdenSeleccionadaId] = useState<number | null>(null);
     const [detalleCargado, setDetalleCargado] = useState<{
@@ -94,7 +100,7 @@ export default function TechnicalInProgressList() {
         return () => {
             isCurrent = false;
         };
-    }, [reloadKey]);
+    }, [reloadKey, refreshKey]);
 
     useEffect(() => {
         if (!ordenSeleccionadaId) return;
@@ -120,7 +126,7 @@ export default function TechnicalInProgressList() {
         return () => {
             isCurrent = false;
         };
-    }, [ordenSeleccionadaId, reloadKey]);
+    }, [ordenSeleccionadaId, reloadKey, refreshKey]);
 
     const ejecutarAccion = async (
         orden: OrdenResponse,
@@ -221,35 +227,21 @@ export default function TechnicalInProgressList() {
                 <div className="border-b border-gray-200 px-5 py-5">
                     <div className="flex items-start justify-between gap-3">
                         <div>
-                            <h1 className="text-h2 text-dark">Órdenes en proceso</h1>
+                            <h1 className="text-h2 text-dark">Lista de Ordenes</h1>
                             <p className="mt-1 text-footer text-gray-500">
                                 Recepción, diagnóstico y reparación de tus órdenes asignadas.
                             </p>
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setDetalleCargado(null);
-                                setDetalleFallidoId(null);
-                                setReloadKey((key) => key + 1);
-                            }}
-                            disabled={isLoading}
-                            className="rounded-lg border border-gray-300 px-3 py-2 text-footer font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                            Actualizar
-                        </button>
-                    </div>
-                    <label htmlFor="busqueda-orden-tecnico" className="sr-only">
-                        Buscar órdenes asignadas
-                    </label>
-                    <input
-                        id="busqueda-orden-tecnico"
-                        type="search"
+                        <SearchBar
                         value={busqueda}
-                        onChange={(event) => setBusqueda(event.target.value)}
+                        onChange={setBusqueda}
+                        onSearch={setBusqueda}
+                        label="Buscar órdenes asignadas"
                         placeholder="Buscar por orden, equipo o cliente"
-                        className="mt-4 w-full rounded-lg border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                        buttonLabel="Buscar"
+                        className="mt-4"
                     />
+                    </div>
                 </div>
 
                 <div className="flex-1 p-4">

@@ -22,8 +22,8 @@ import AdminisOrderPage from '@/pages/Adminis/adminisOrder';
 
 //Paginas de Técnico
 import TechnicalHome from '@/pages/Technical/technicalHome';
-import TechnicalOrdersInProgress from '@/features/orders/components/technicalOrder/technicalInProgressList';
-import TechnicalFinishedOrders from '@/features/orders/components/technicalOrder/technicalFinishedList';
+import TechnicalOrdersInProgress from '@/pages/Technical/technicalInProgressOrders';
+import TechnicalFinishedOrders from '@/pages/Technical/technicalFinishedOrders';
 
 //Paginas de Cliente
 import CustomerHome from '@/pages/Customer/customerHome';
