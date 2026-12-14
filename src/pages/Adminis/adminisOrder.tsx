@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LuPlus, LuRefreshCw } from "react-icons/lu";
+import { LuPlus, LuRefreshCw, LuTicketCheck } from "react-icons/lu";
 import ModalShell from "@/components/ui/ModalShell";
 import PageHeader from "@/components/ui/PageHeader";
 import OrderForm from "@/features/orders/components/orderForm";
@@ -26,6 +26,14 @@ export default function AdminisOrderPage() {
                         >
                             <LuRefreshCw className="h-4 w-4" aria-hidden="true" />
                             Actualizar
+                        </button>
+                        <button
+                            type="button"
+                            onClick={() => setShowTicketModal(true)}
+                            className="inline-flex items-center gap-2 rounded-lg border border-primary bg-white px-4 py-2.5 text-main font-medium text-primary shadow-sm transition-colors hover:bg-primary/5"
+                        >
+                            <LuTicketCheck className="h-4 w-4" aria-hidden="true" />
+                            Registrar desde ticket
                         </button>
                         <button
                             type="button"
