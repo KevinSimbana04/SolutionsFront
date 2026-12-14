@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { LuMessageCircle } from "react-icons/lu";
+import { LuBot } from "react-icons/lu";
 import { useAuthStore } from "@/store/authStore";
 import { useChatbot } from "../hooks/useChatbot";
 import ChatHeader from "./ChatHeader";
@@ -42,9 +42,9 @@ export default function ChatWidget() {
                     type="button"
                     onClick={() => setIsOpen(true)}
                     aria-label="Abrir chat de soporte"
-                    className="flex h-14 w-14 items-center justify-center rounded-full bg-primary text-white shadow-lg transition-transform hover:scale-105 hover:bg-primary-hover"
+                    className="flex h-14 w-14 items-center justify-center rounded-full border border-primary/20 bg-white text-primary shadow-lg transition-transform hover:scale-105 hover:bg-blue-50"
                 >
-                    <LuMessageCircle className="h-7 w-7" aria-hidden="true" />
+                    <LuBot className="h-7 w-7" aria-hidden="true" />
                 </button>
             ) : (
                 <section
