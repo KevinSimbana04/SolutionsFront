@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from "react";
 
+import PageHeader from "@/components/ui/PageHeader";
 import { ordenService } from "@/features/orders/api/order.service";
 import OrderDeliveryModal from "@/features/orders/components/OrderDeliveryModal";
 import RegisterPaymentModal from "@/features/payments/components/RegisterPaymentModal";
@@ -7,23 +8,25 @@ import OrderPaymentsDetailModal from "@/features/payments/components/OrderPaymen
 import type { OrdenResponse, PaginaResponse } from "@/features/orders/types";
 import { toast } from "react-toastify";
 import { getErrorMessage } from "@/utils/error.utils";
-import AdministrativePaymentsSearchForm from "./AdministrativePaymentsSearchForm";
 import AdministrativePaymentsTable, { type AdministrativePaymentAction } from "./AdministrativePaymentsTable";
 
 export default function AdministrativePaymentsPage() {
     const [orders, setOrders] = useState<PaginaResponse<OrdenResponse> | null>(null);
     const [loading, setLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
-    const [search, setSearch] = useState("");
+    const [searchInput, setSearchInput] = useState("");
+    const [appliedSearch, setAppliedSearch] = useState("");
+    const [page, setPage] = useState(0);
     const [action, setAction] = useState<AdministrativePaymentAction | null>(null);
 
-    const load = useCallback(async (term: string) => {
+    const load = useCallback(async (term: string, requestedPage: number) => {
         setLoading(true);
         setLoadError(false);
         try {
             setOrders(await ordenService.consultarGlobalAdmin({
                 busqueda: term || undefined,
-                size: 50,
+                page: requestedPage,
+                size: 10,
             }));
         } catch (error) {
             setLoadError(true);
@@ -35,7 +38,7 @@ export default function AdministrativePaymentsPage() {
 
     useEffect(() => {
         let active = true;
-        ordenService.consultarGlobalAdmin({ size: 50 })
+        ordenService.consultarGlobalAdmin({ page: 0, size: 10 })
             .then((response) => {
                 if (active) setOrders(response);
             })
@@ -53,27 +56,39 @@ export default function AdministrativePaymentsPage() {
         };
     }, []);
 
-    const reload = () => void load(search.trim());
+    const reload = () => void load(appliedSearch, page);
+
+    const handleSearch = (query: string) => {
+        const term = query.trim();
+        setAppliedSearch(term);
+        setPage(0);
+        void load(term, 0);
+    };
+
+    const handlePageChange = (requestedPage: number) => {
+        setPage(requestedPage);
+        void load(appliedSearch, requestedPage);
+    };
 
     return (
-        <section className="space-y-6">
-            <header>
-                <h1 className="text-h1">Pagos y entregas</h1>
-                <p className="text-footer text-gray-500">
-                    Gestiona abonos y entrega física de equipos.
-                </p>
-            </header>
-
-            <AdministrativePaymentsSearchForm
-                search={search}
-                onSearchChange={setSearch}
-                onSubmit={reload}
+        <section className="w-full space-y-6">
+            <PageHeader
+                category="Gestión administrativa"
+                title="Pagos y entregas"
+                description="Gestiona abonos y entrega física de equipos."
             />
 
             <AdministrativePaymentsTable
                 orders={orders?.content ?? []}
                 loading={loading}
                 loadError={loadError}
+                searchInput={searchInput}
+                onSearchInputChange={setSearchInput}
+                onSearch={handleSearch}
+                page={orders?.number ?? page}
+                totalPages={orders?.totalPages ?? 1}
+                totalElements={orders?.totalElements ?? 0}
+                onPageChange={handlePageChange}
                 onAction={setAction}
                 onRetry={reload}
             />

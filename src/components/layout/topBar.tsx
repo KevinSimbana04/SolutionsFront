@@ -48,7 +48,7 @@ export default function TopBar({ category, title }: TopBarProps) {
     const displayTitle = title || currentRoute?.title || fallbackTitle;
 
     return (
-        <header className="h-16 bg-white border-b border-gray-200 px-6 flex items-center justify-between select-none">
+        <header className="h-16 bg-white px-6 flex items-center justify-between select-none">
             <nav aria-label="Migas de pan" className="flex items-center gap-2 text-sm">
                 <span className="text-gray-500 font-normal">{displayCategory}</span>
                 <LuChevronRight className="w-4 h-4 text-gray-400 shrink-0" />
