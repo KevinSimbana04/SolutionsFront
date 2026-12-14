@@ -1,5 +1,5 @@
 import { LoginForm } from '@/features/auth/components/loginForm';
-import loginImage from '@/assets/login_img.png';
+import loginImage from '@/assets/Img-login.jpeg';
 
 export default function Login() {
   return (
