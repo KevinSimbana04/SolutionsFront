@@ -25,8 +25,13 @@ interface InformacionOrdenFinalizada {
     reparaciones: ReparacionResponse[];
 }
 
+interface TechnicalFinishedListProps {
+    refreshKey?: number;
+}
 
-export default function TechnicalFinishedList() {
+export default function TechnicalFinishedList({
+    refreshKey = 0,
+}: TechnicalFinishedListProps) {
     const [ordenes, setOrdenes] = useState<OrdenResponse[]>([]);
     const [ordenSeleccionadaId, setOrdenSeleccionadaId] = useState<number | null>(null);
     const [informacionCargada, setInformacionCargada] = useState<{
@@ -80,7 +85,7 @@ export default function TechnicalFinishedList() {
         return () => {
             isCurrent = false;
         };
-    }, [reloadKey]);
+    }, [reloadKey, refreshKey]);
 
     useEffect(() => {
         if (!ordenSeleccionadaId || !estadoOrdenSeleccionada) return;
@@ -143,7 +148,7 @@ export default function TechnicalFinishedList() {
         return () => {
             isCurrent = false;
         };
-    }, [ordenSeleccionadaId, estadoOrdenSeleccionada, reloadKey]);
+    }, [ordenSeleccionadaId, estadoOrdenSeleccionada, reloadKey, refreshKey]);
 
     const encabezadoOrden = ordenSeleccionada && (
         <header className="flex flex-wrap items-start justify-between gap-3 border-b border-gray-200 px-5 py-5 sm:px-7">
@@ -173,24 +178,11 @@ export default function TechnicalFinishedList() {
                 <header className="border-b border-gray-200 px-5 py-5">
                     <div className="flex items-start justify-between gap-3">
                         <div>
-                            <h1 className="text-h2 text-dark">Órdenes finalizadas</h1>
+                            <h1 className="text-h2 text-dark">Historial de Reparaciones</h1>
                             <p className="mt-1 text-footer text-gray-500">
-                                Consulta el cierre y el trabajo realizado.
+                                Reparaciones Finalizadas.
                             </p>
                         </div>
-                        <button
-                            type="button"
-                            onClick={() => {
-                                setInformacionCargada(null);
-                                setDetalleFallidoId(null);
-                                setIsLoading(true);
-                                setReloadKey((key) => key + 1);
-                            }}
-                            disabled={isLoading}
-                            className="rounded-lg border border-gray-300 px-3 py-2 text-footer font-medium text-gray-700 hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60"
-                        >
-                            Actualizar
-                        </button>
                     </div>
                     <p className="mt-3 text-footer text-gray-500">
                         {isLoading ? "Cargando..." : `${ordenes.length} órdenes finalizadas`}

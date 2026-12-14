@@ -1,4 +1,4 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { toast } from "react-toastify";
 
 import { ordenService } from "../api/order.service";
@@ -45,10 +45,9 @@ export function useAdminOrders(refreshKey = 0) {
         };
     }, [pagina, busqueda, refreshKey, reloadKey]);
 
-    const buscarOrdenes = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
+    const buscarOrdenes = (query: string) => {
         setPagina(0);
-        setBusqueda(busquedaInput.trim());
+        setBusqueda(query);
     };
 
     const recargar = () => setReloadKey((key) => key + 1);
