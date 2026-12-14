@@ -185,7 +185,7 @@ export default function ClienteForm({ onCreated }: ClienteFormProps) {
                         ))}
                     </div>
                 </section>
-
+                
                 <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
                     <button
                         type="button"

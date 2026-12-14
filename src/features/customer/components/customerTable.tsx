@@ -4,6 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { LuEye, LuPencil, LuUserX, LuX } from "react-icons/lu";
 import { toast } from "react-toastify";
+import SearchBar from "@/components/ui/SearchBar";
 import { clienteService } from "../api/customer.service";
 import { clienteSchema, type ClienteFormData } from "../schema/customer.schema";
 import type { ClienteResponse } from "../types";
@@ -88,11 +89,6 @@ export default function ClienteTable({ refreshKey = 0 }: ClienteTableProps) {
             isCurrent = false;
         };
     }, [buscar, refreshKey]);
-
-    const buscarClientes = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        setBuscar(searchInput.trim());
-    };
 
     const abrirVista = async (cliente: ClienteResponse) => {
         try {
@@ -199,25 +195,15 @@ export default function ClienteTable({ refreshKey = 0 }: ClienteTableProps) {
                         Consulta y administra las cuentas de cliente.
                     </p>
                 </div>
-            </div>
-
-            <form onSubmit={buscarClientes} className="flex flex-wrap gap-3 border-b border-gray-100 px-6 py-4">
-                <label htmlFor="buscar-cliente" className="sr-only">Buscar por nombre o identificación</label>
-                <input
-                    id="buscar-cliente"
-                    type="search"
-                    value={searchInput}
-                    onChange={(event) => setSearchInput(event.target.value)}
-                    placeholder="Buscar por nombre o identificación"
-                    className="min-w-[220px] max-w-xl flex-1 rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                <SearchBar
+                value={searchInput}
+                onChange={setSearchInput}
+                onSearch={setBuscar}
+                label="Buscar por nombre o identificación"
+                placeholder="Buscar por nombre o identificación"
+                className="border-b border-gray-100 px-6 py-4"
                 />
-                <button
-                    type="submit"
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-main text-gray-700 hover:bg-gray-50"
-                >
-                    Buscar
-                </button>
-            </form>
+            </div>
 
             <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-left">

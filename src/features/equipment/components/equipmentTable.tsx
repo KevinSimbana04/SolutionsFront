@@ -1,7 +1,8 @@
-import { useEffect, useState, type FormEvent } from "react";
+import { useEffect, useState } from "react";
 import { isAxiosError } from "axios";
 import { LuEye, LuX } from "react-icons/lu";
 import { toast } from "react-toastify";
+import SearchBar from "@/components/ui/SearchBar";
 
 import { equipoService } from "../api/equipment.service";
 import type { EquipoResponse } from "../types";
@@ -52,11 +53,6 @@ export default function EquipoTable({ refreshKey = 0 }: EquipoTableProps) {
         };
     }, [refreshKey]);
 
-    const buscarEquiposPorCliente = (event: FormEvent<HTMLFormElement>) => {
-        event.preventDefault();
-        setFiltroCliente(busquedaCliente.trim());
-    };
-
     const equiposFiltrados = filtroCliente
         ? equipos.filter((equipo) =>
             normalizarBusqueda(`${equipo.nombreCliente} ${equipo.cedulaCliente}`)
@@ -73,31 +69,15 @@ export default function EquipoTable({ refreshKey = 0 }: EquipoTableProps) {
                         Consulta los equipos recibidos y sus datos iniciales.
                     </p>
                 </div>
-            </div>
-
-            <form
-                onSubmit={buscarEquiposPorCliente}
-                className="flex flex-wrap gap-3 border-b border-gray-100 px-6 py-4"
-            >
-                <label htmlFor="buscar-equipo-cliente" className="sr-only">
-                    Buscar equipos por nombre o identificación del cliente
-                </label>
-                <input
-                    id="buscar-equipo-cliente"
-                    type="search"
+                <SearchBar
                     value={busquedaCliente}
-                    onChange={(event) => setBusquedaCliente(event.target.value)}
+                    onChange={setBusquedaCliente}
+                    onSearch={setFiltroCliente}
+                    label="Buscar equipos por nombre o identificación del cliente"
                     placeholder="Buscar por nombre o identificación"
-                    className="min-w-[220px] max-w-xl flex-1 rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                    className="border-b border-gray-100 px-6 py-4"
                 />
-                <button
-                    type="submit"
-                    className="rounded-lg border border-gray-300 px-4 py-2 text-main text-gray-700 hover:bg-gray-50"
-                >
-                    Buscar
-                </button>
-            </form>
-
+            </div>
             <div className="overflow-x-auto">
                 <table className="w-full min-w-[760px] text-left">
                     <thead className="bg-gray-50 text-table uppercase text-gray-500">
