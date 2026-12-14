@@ -57,11 +57,14 @@ export default function ClienteForm({ onCreated }: ClienteFormProps) {
 
     return (
         <section className="w-full overflow-hidden rounded-xl bg-white p-6 shadow-sm sm:p-8">
-            <h1 className="text-h1 text-dark">Registrar cliente</h1>
-            <p className="mb-6 mt-1 text-footer text-gray-500">
-                Completa los datos para crear una cuenta de cliente.
-            </p>
-
+            <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                    <h1 className="text-h1 text-dark">Registrar cliente</h1>
+                    <p className="mb-6 mt-1 text-footer text-gray-500">
+                    Completa los datos para crear una cuenta de cliente.
+                    </p>
+                </div>
+            </div>            
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
                 <section aria-labelledby="cliente-datos-title" className="mb-5">
                     <h2 id="cliente-datos-title" className="mb-3 text-h3 text-primary">Identificación del cliente</h2>
@@ -142,7 +145,7 @@ export default function ClienteForm({ onCreated }: ClienteFormProps) {
                         ))}
                     </div>
                 </section>
-
+                
                 <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
                     <button
                         type="button"

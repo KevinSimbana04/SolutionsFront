@@ -52,13 +52,15 @@ export default function EmpleadoForm({ onCreated }: EmpleadoFormProps) {
     };
 
     return (
-        <section className="w-full overflow-hidden rounded-xl bg-white p-6 shadow-sm sm:p-8">
-            <h1 className="text-h1 text-dark">Registrar empleado</h1>
-            <p className="mb-6 mt-1 text-footer text-gray-500">
-                Completa los datos para crear una cuenta de empleado.
-            </p>
-
-            <form onSubmit={handleSubmit(onSubmit)} noValidate>
+        <section className="w-full overflow-hidden rounded-xl bg-white p-6 shadow-sm sm:p-8 gap-4">
+            <div className="mb-5 flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                <div>
+                    <h1 className="text-h1 text-dark">Registrar empleado</h1>
+                    <p className="mt-1 text-footer text-gray-500">
+                    Completa los datos para crear una cuenta de empleado.</p>
+                </div>
+            </div>
+            <form id="empleado-form" onSubmit={handleSubmit(onSubmit)} noValidate>
                 <section aria-labelledby="empleado-personales-title" className="mb-5">
                     <h2 id="empleado-personales-title" className="mb-3 text-h3 text-primary">Datos personales</h2>
                     <div className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
@@ -173,7 +175,6 @@ export default function EmpleadoForm({ onCreated }: EmpleadoFormProps) {
                         </div>
                     </div>
                 </section>
-
                 <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
                     <button
                         type="button"
@@ -185,12 +186,13 @@ export default function EmpleadoForm({ onCreated }: EmpleadoFormProps) {
                     </button>
                     <button
                         type="submit"
+                        form="empleado-form"
                         disabled={isSubmitting}
                         className="w-full rounded-lg bg-primary px-4 py-2.5 text-main font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-gray-400 sm:w-auto"
                     >
                         {isSubmitting ? 'Guardando...' : 'Crear Empleado'}
                     </button>
-                </div>
+                </div>                
             </form>
         </section>
     );

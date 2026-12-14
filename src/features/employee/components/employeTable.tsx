@@ -9,6 +9,8 @@ import { empleadoService } from '../api/employee.service';
 import { empleadoSchema, type EmpleadoFormData } from '../schema/employee.schema';
 import type { EmpleadoResponse, EmpleadoRol } from '../types';
 
+import SearchBar from '@/components/ui/SearchBar';
+
 interface EmpleadoTableProps {
     refreshKey?: number;
 }
@@ -49,6 +51,7 @@ const seccionesCampos = [
 
 export default function EmpleadoTable({ refreshKey = 0 }: EmpleadoTableProps) {
     const [empleados, setEmpleados] = useState<EmpleadoResponse[]>([]);
+    const [busquedaEmpleado, setBusquedaEmpleado] = useState('');
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
 
@@ -162,6 +165,13 @@ export default function EmpleadoTable({ refreshKey = 0 }: EmpleadoTableProps) {
                     <h2 className="text-h2 text-dark">Empleados registrados</h2>
                     <p className="mt-1 text-footer text-gray-500">Consulta y administra las cuentas de empleado.</p>
                 </div>
+                <SearchBar
+                    value={busquedaEmpleado}
+                    onChange={setBusquedaEmpleado}
+                    onSearch={() => undefined}
+                    label="Buscar empleado"
+                    placeholder="Buscar empleado"
+                />
             </div>
 
             <div className="overflow-x-auto">
