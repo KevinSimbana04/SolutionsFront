@@ -58,6 +58,8 @@ export function useChatbotInbox() {
     const [streamStatus, setStreamStatus] =
         useState<ChatStreamStatus>("idle");
     const selectedSessionIdRef = useRef<number | null>(null);
+    const detailCodigoSesion = detail?.codigoSesion;
+    const detailEstado = detail?.estado;
 
     const loadInbox = useCallback(async () => {
         setIsLoading(true);
@@ -151,6 +153,55 @@ export function useChatbotInbox() {
             }
         };
     }, [loadDetail, loadInbox]);
+
+    useEffect(() => {
+        if (
+            !detailCodigoSesion ||
+            (detailEstado !== "TRANSFERIDO_HUMANO" &&
+                detailEstado !== "EN_ATENCION_HUMANA")
+        ) {
+            return;
+        }
+
+        const eventSource = chatbotService.suscribirseAlStream(
+            detailCodigoSesion,
+        );
+
+        const handleMessage = (event: Event) => {
+            const messageEvent = event as MessageEvent<string>;
+
+            try {
+                const message = JSON.parse(
+                    messageEvent.data,
+                ) as ChatMessageResponse;
+                setDetail((currentDetail) =>
+                    currentDetail
+                        ? {
+                              ...currentDetail,
+                              mensajes: mergeMessages(
+                                  currentDetail.mensajes,
+                                  [message],
+                              ),
+                          }
+                        : currentDetail,
+                );
+            } catch {
+                setDetailError(
+                    "El servidor envió un mensaje de chat inválido.",
+                );
+            }
+        };
+
+        eventSource.addEventListener("nuevo-mensaje", handleMessage);
+
+        return () => {
+            eventSource.removeEventListener(
+                "nuevo-mensaje",
+                handleMessage,
+            );
+            eventSource.close();
+        };
+    }, [detailCodigoSesion, detailEstado]);
 
     const selectSession = useCallback((sesionId: number) => {
         setSelectedSessionId(sesionId);

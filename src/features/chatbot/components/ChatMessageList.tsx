@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useLayoutEffect, useRef } from "react";
 import { LuLoaderCircle } from "react-icons/lu";
 import type { ChatMessageResponse } from "../types/chatbot.types";
 import ChatMessageBubble from "./ChatMessageBubble";
@@ -16,10 +16,13 @@ export default function ChatMessageList({
     isSending,
     sendingLabel = "El asistente está respondiendo...",
 }: ChatMessageListProps) {
-    const endRef = useRef<HTMLDivElement>(null);
+    const scrollContainerRef = useRef<HTMLDivElement>(null);
 
-    useEffect(() => {
-        endRef.current?.scrollIntoView({ behavior: "smooth" });
+    useLayoutEffect(() => {
+        const container = scrollContainerRef.current;
+        if (!container) return;
+
+        container.scrollTop = container.scrollHeight;
     }, [isSending, messages]);
 
     if (isInitializing) {
@@ -38,6 +41,7 @@ export default function ChatMessageList({
 
     return (
         <div
+            ref={scrollContainerRef}
             aria-live="polite"
             aria-busy={isSending}
             className="h-full overflow-y-auto px-4 py-4"
@@ -66,7 +70,6 @@ export default function ChatMessageList({
                     <span>{sendingLabel}</span>
                 </div>
             )}
-            <div ref={endRef} />
         </div>
     );
 }
