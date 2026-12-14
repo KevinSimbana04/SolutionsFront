@@ -27,12 +27,18 @@ export const useAuthStore = create<AuthState>()(
       user: null,
       token: null,
       isAuthenticated: false,
-      login: (user, token) => set({ user, token, isAuthenticated: !!token }),
+      login: (user, token) => {
+        sessionStorage.removeItem('int-solutions-chatbot-session');
+        set({ user, token, isAuthenticated: !!token });
+      },
       updateProfile: (profile) =>
         set((state) => ({
           user: state.user ? { ...state.user, ...profile } : null,
         })),
-      logout: () => set({ user: null, token: null, isAuthenticated: false }),
+      logout: () => {
+        sessionStorage.removeItem('int-solutions-chatbot-session');
+        set({ user: null, token: null, isAuthenticated: false });
+      },
     }),
     { name: 'int-solutions-auth' }
   )

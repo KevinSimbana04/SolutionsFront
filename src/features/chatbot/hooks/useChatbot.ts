@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { isAxiosError } from "axios";
 import { chatbotService } from "../api/chatbot.service";
+import { useAuthStore } from "@/store/authStore";
 import type {
     ChatbotStatus,
     ChatMessageResponse,
@@ -33,6 +34,16 @@ function isAlreadyClosedError(error: unknown): boolean {
         message.includes("ya se encontraba cerrada") ||
         message.includes("ya está cerrada")
     );
+}
+
+function isMissingSessionError(error: unknown): boolean {
+    if (isAxiosError(error)) {
+        return error.response?.status === 404;
+    }
+
+    return getErrorMessage(error)
+        .toLowerCase()
+        .includes("sesión de chat no encontrada");
 }
 
 function getStatusFromSession(session: ChatSessionDetail): ChatbotStatus {
@@ -77,6 +88,8 @@ export function useChatbot(isOpen: boolean) {
     const [isSending, setIsSending] = useState(false);
     const [isClosing, setIsClosing] = useState(false);
     const initializedRef = useRef(false);
+    const userId = useAuthStore((state) => state.user?.id ?? null);
+    const prevUserIdRef = useRef<number | null>(userId);
 
     const initialize = useCallback(async () => {
         setStatus("initializing");
@@ -85,9 +98,22 @@ export function useChatbot(isOpen: boolean) {
 
         try {
             const savedCode = sessionStorage.getItem(CHAT_SESSION_STORAGE_KEY);
-            const detail = savedCode
-                ? await chatbotService.obtenerSesion(savedCode)
-                : await chatbotService.iniciarSesion();
+            let detail: ChatSessionDetail;
+
+            if (savedCode) {
+                try {
+                    detail = await chatbotService.obtenerSesion(savedCode);
+                } catch (loadError) {
+                    if (!isMissingSessionError(loadError)) {
+                        throw loadError;
+                    }
+
+                    sessionStorage.removeItem(CHAT_SESSION_STORAGE_KEY);
+                    detail = await chatbotService.iniciarSesion();
+                }
+            } else {
+                detail = await chatbotService.iniciarSesion();
+            }
 
             sessionStorage.setItem(
                 CHAT_SESSION_STORAGE_KEY,
@@ -108,6 +134,23 @@ export function useChatbot(isOpen: boolean) {
         initializedRef.current = true;
         void initialize();
     }, [initialize, isOpen]);
+
+    useEffect(() => {
+        if (prevUserIdRef.current === userId) return;
+        prevUserIdRef.current = userId;
+
+        initializedRef.current = false;
+        setSession(null);
+        setMessages([]);
+        setStatus("idle");
+        setStreamStatus("idle");
+        setError(null);
+
+        if (isOpen) {
+            initializedRef.current = true;
+            void initialize();
+        }
+    }, [initialize, isOpen, userId]);
 
     useEffect(() => {
         if (
