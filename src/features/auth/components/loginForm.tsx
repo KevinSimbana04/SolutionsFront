@@ -1,26 +1,19 @@
-import { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useNavigate } from 'react-router-dom';
 import { toast } from 'react-toastify';
-import { FaRegEye, FaRegEyeSlash } from 'react-icons/fa';
-import { isAxiosError } from 'axios';
 
-import { loginSchema, type LoginFormData } from '../schemas/auth.schema';
-import { authService } from '../api/auth.Service';
+import { HOME_ROUTE_BY_ROLE, ROUTES } from '@/app/router/routes.config';
+import { loginSchema, type LoginFormData } from '../schema/auth.schema';
+import { authService } from '../api/auth.service';
+import { FormField, PasswordInput } from '@/components/form';
+import { Button, Input } from '@/components/ui';
+import { getErrorMessage, sanitizarUsuario } from '@/lib';
 import { useAuthStore } from '@/store/authStore';
 
 export function LoginForm() {
-  const [showPassword, setShowPassword] = useState(false);
   const loginStore = useAuthStore((state) => state.login);
   const navigate = useNavigate();
-
-  const rutasPorRol: Record<string, string> = {
-    ADMINISTRADOR: '/admin/home',
-    ADMINISTRATIVO: '/administrativo/home',
-    TECNICO: '/tecnico/home',
-    CLIENTE: '/cliente/home',
-  };
 
   const { register, handleSubmit, formState: { errors, isSubmitting } } = useForm<LoginFormData>({
     resolver: zodResolver(loginSchema),
@@ -30,78 +23,85 @@ export function LoginForm() {
   const onSubmit = async (data: LoginFormData) => {
     try {
       const response = await authService.login(data);
-      
-      loginStore(
-        { 
-          id: 0, 
-          name: response.nombreUsuario, 
-          role: response.rol,
-          requiereCambioClave: response.requiereCambioClave
-        },
-        response.token
-      );
+      const nombreCompleto = [response.nombres, response.apellidos]
+        .map((parte) => parte?.trim())
+        .filter((parte): parte is string => Boolean(parte))
+        .join(' ')
+        .trim();
+      const nombreCorto = [
+        response.nombres?.trim().split(/\s+/)[0],
+        response.apellidos?.trim().split(/\s+/)[0],
+      ]
+        .filter((parte): parte is string => Boolean(parte))
+        .join(' ');
+
+      const user = {
+        name: response.nombreUsuario,
+        ...(nombreCompleto ? { fullName: nombreCompleto } : {}),
+        ...(nombreCorto ? { displayName: nombreCorto } : {}),
+        role: response.rol,
+        requiereCambioClave: response.requiereCambioClave
+      };
+      loginStore(user, response.token);
 
       if (response.requiereCambioClave) {
         toast.info(response.mensaje);
-        navigate('/configurar-credenciales', { replace: true });
+        navigate(ROUTES.CONFIGURE_CREDENTIALS, { replace: true });
         return;
       }
 
       toast.success(response.mensaje || `¡Bienvenido, ${response.nombreUsuario}!`);
-      
-      const destino = rutasPorRol[response.rol] || '/login';
+
+      const destino = HOME_ROUTE_BY_ROLE[response.rol] || ROUTES.LOGIN;
       navigate(destino, { replace: true });
 
     } catch (error) {
-      if (isAxiosError(error) && error.response?.data?.mensaje) {
-        toast.error(error.response.data.mensaje);
-      } else {
-        toast.error('No se pudo conectar con el servidor.');
-      }
+      toast.error(getErrorMessage(error, 'No se pudo conectar con el servidor.'));
     }
   };
 
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate>
-      <div className="mb-6">
-        <label className="block text-label text-dark mb-1">Usuario</label>
-        <input
+      <FormField
+        label="Usuario"
+        htmlFor="login-userName"
+        error={errors.userName?.message}
+        className="mb-6"
+      >
+        <Input
+          id="login-userName"
+          variant="underline"
           type="text"
           placeholder="Ingresa tu usuario"
-          className="w-full border-b border-gray-300 py-2 text-main text-dark placeholder:text-gray-400 focus:outline-none focus:border-primary transition-colors bg-transparent"
-          {...register('userName')}
+          maxLength={50}
+          autoComplete="username"
+          hasError={Boolean(errors.userName)}
+          {...register('userName', {
+            onChange: (event) => {
+              event.target.value = sanitizarUsuario(event.target.value);
+            },
+          })}
         />
-        {errors.userName && <span className="text-red-500 text-xs mt-1 block">{errors.userName.message}</span>}
-      </div>
+      </FormField>
 
-      <div className="mb-6">
-        <label className="block text-label text-dark mb-1">Contraseña</label>
-        <div className="relative">
-          <input
-            type={showPassword ? 'text' : 'password'}
-            placeholder="Ingresa tu contraseña"
-            className="w-full border-b border-gray-300 py-2 pr-10 text-main text-dark placeholder:text-gray-400 focus:outline-none focus:border-primary transition-colors bg-transparent"
-            {...register('password')}
-          />
-          <button
-            type="button"
-            onClick={() => setShowPassword((prev) => !prev)}
-            className="absolute right-0 top-1/2 -translate-y-1/2 text-primary hover:text-primary-hover p-1"
-            tabIndex={-1}
-          >
-            {showPassword ? <FaRegEyeSlash className="w-4 h-4" /> : <FaRegEye className="w-4 h-4" />}
-          </button>
-        </div>
-        {errors.password && <span className="text-red-500 text-xs mt-1 block">{errors.password.message}</span>}
-      </div>
-
-      <button
-        type="submit"
-        disabled={isSubmitting}
-        className="w-full mt-6 py-2.5 px-4 bg-primary text-white font-medium rounded-lg hover:bg-primary-hover disabled:bg-gray-400 disabled:cursor-not-allowed transition-colors"
+      <FormField
+        label="Contraseña"
+        htmlFor="login-password"
+        error={errors.password?.message}
+        className="mb-6"
       >
+        <PasswordInput
+          id="login-password"
+          variant="underline"
+          placeholder="Ingresa tu contraseña"
+          hasError={Boolean(errors.password)}
+          {...register('password')}
+        />
+      </FormField>
+
+      <Button type="submit" fullWidth disabled={isSubmitting} className="mt-6">
         {isSubmitting ? 'Iniciando...' : 'Iniciar sesión'}
-      </button>
+      </Button>
     </form>
   );
 }

@@ -1,57 +1,26 @@
-import { LuLayoutDashboard, LuUsers, LuSettings, LuLogOut, LuClipboardList, LuHistory } from "react-icons/lu";
-import { GrCubes } from "react-icons/gr";
+import { LuLogOut } from "react-icons/lu";
 import { NavLink, useNavigate } from "react-router-dom";
-import { useAuthStore, type Rol } from "@/store/authStore";
-
-interface NavItem {
-    name: string;
-    to: string;
-    icon: React.ComponentType<{ className?: string }>;
-    roles: Rol[];
-    badge?: string | number;
-}
-
-interface NavSection {
-    title: string;
-    items: NavItem[];
-}
-
-const NAVIGATION_CONFIG: NavSection[] = [
-    {
-        title: "OPERACIÓN",
-        items: [
-            { name: "Panel general", to: "/admin/home", icon: LuLayoutDashboard, roles: ["ADMINISTRADOR"] },
-            { name: "Usuarios", to: "/admin/user", icon: LuUsers, roles: ["ADMINISTRADOR"] },
-            { name: "Órdenes", to: "/admin/orders", icon: LuClipboardList, roles: ["ADMINISTRADOR"] },
-            { name: "Cobros y pagos", to: "/admin/payments", icon: LuHistory, roles: ["ADMINISTRADOR"] },
-            { name: "Inicio", to: "/administrativo/home", icon: LuLayoutDashboard, roles: ["ADMINISTRATIVO"] },
-            { name: "Clientes", to: "/administrativo/customer", icon: LuUsers, roles: ["ADMINISTRATIVO"] },
-            { name: "Equipos", to: "/administrativo/equipment", icon: GrCubes, roles: ["ADMINISTRATIVO"] },
-            {name: "Órdenes", to: "/administrativo/order", icon: LuClipboardList, roles: ["ADMINISTRATIVO"]},
-            { name: "Pagos y entregas", to: "/administrativo/payments", icon: LuHistory, roles: ["ADMINISTRATIVO"] },
-            { name: "Inicio", to: "/tecnico/home", icon: LuLayoutDashboard, roles: ["TECNICO"] },
-            { name: "En proceso", to: "/tecnico/ordenes", icon: LuClipboardList, roles: ["TECNICO"] },
-            { name: "Finalizadas", to: "/tecnico/finalizadas", icon: LuHistory, roles: ["TECNICO"] },
-            { name: "Mis órdenes", to: "/cliente/home", icon: LuClipboardList, roles: ["CLIENTE"] },
-            { name: "Mis pagos", to: "/cliente/payments", icon: LuHistory, roles: ["CLIENTE"] },
-            { name: "Mis equipos", to: "/cliente/equipments", icon: GrCubes, roles: ["CLIENTE"] },
-        ],
-    },
-    {
-        title: "ADMINISTRACIÓN",
-        items: [
-            { name: "Configuración", to: "/admin/setting", icon: LuSettings, roles: ["ADMINISTRADOR"] },
-        ],
-    },
-];
+import { NAVIGATION_SECTIONS, ROUTES } from "@/app/router/routes.config";
+import { Avatar, BrandLogo } from "@/components/ui";
+import { formatearRol } from "@/lib";
+import { authService } from "@/features/auth/api/auth.service";
+import { useAuthStore } from "@/store/authStore";
 
 export default function AsideBar() {
     const { user, logout } = useAuthStore();
     const navigate = useNavigate();
+    const fullName = user?.fullName || user?.name;
+    const displayName = user?.displayName || fullName;
 
-    const handleLogout = () => {
-        logout();
-        navigate("/login");
+    const handleLogout = async () => {
+        try {
+            await authService.logout();
+        } catch {
+            // Si falla la petición al backend, se cierra la sesión local igualmente
+        } finally {
+            logout();
+            navigate(ROUTES.LOGIN, { replace: true });
+        }
     };
 
     const navLinkClasses = ({ isActive }: { isActive: boolean }) =>
@@ -61,7 +30,7 @@ export default function AsideBar() {
         }`;
 
     const userRole = user?.role;
-    const visibleSections = NAVIGATION_CONFIG.map((section) => ({
+    const visibleSections = NAVIGATION_SECTIONS.map((section) => ({
         ...section,
         items: section.items.filter((item) => userRole ? item.roles.includes(userRole) : false),
     })).filter((section) => section.items.length > 0);
@@ -69,10 +38,7 @@ export default function AsideBar() {
     return (
         <aside className="sticky top-0 h-screen w-64 shrink-0 bg-white border-r border-gray-200 flex flex-col justify-between p-4 select-none overflow-y-auto">
             <div>
-                <div className="flex items-center gap-3 px-3 py-3 mb-6">
-                    <img src="/logo-int2.ico" alt="INT-SOLUTION" className="w-8 h-8 object-contain" />
-                    <span className="font-bold text-dark text-lg tracking-wide">INT-SOLUTION</span>
-                </div>
+                <BrandLogo iconSize="sm" className="px-3 py-3 mb-6" />
                 <nav className="space-y-6">
                     {visibleSections.map((section) => (
                         <div key={section.title}>
@@ -108,21 +74,23 @@ export default function AsideBar() {
                 </nav>
             </div>
             <div className="pt-4 border-t border-gray-200 flex items-center justify-between px-2">
-                <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-sm">
-                        {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
-                    </div>
-                    <div className="flex flex-col text-left">
-                        <span className="text-sm font-semibold text-dark leading-tight">
-                            {user?.name || "Usuario"}
+                <div className="flex min-w-0 flex-1 items-center gap-3">
+                    <Avatar name={displayName} title={fullName || "Usuario"} />
+                    <div className="flex min-w-0 flex-1 flex-col text-left">
+                        <span
+                            title={fullName || "Usuario"}
+                            className="truncate whitespace-nowrap text-sm font-semibold leading-tight text-dark"
+                        >
+                            {displayName || "Usuario"}
                         </span>
-                        <span className="text-xs text-gray-400 leading-tight capitalize">
-                            {user?.role ? user.role.toLowerCase() : "Sin rol"}
+                        <span className="truncate whitespace-nowrap text-xs leading-tight text-gray-400">
+                            {formatearRol(user?.role)}
                         </span>
                     </div>
                 </div>
                 <button
-                    onClick={handleLogout}
+                    type="button"
+                    onClick={() => void handleLogout()}
                     title="Cerrar sesión"
                     className="text-gray-400 hover:text-red-600 hover:bg-surface p-2 rounded-lg transition-colors cursor-pointer"
                 >

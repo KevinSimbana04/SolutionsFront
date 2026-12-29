@@ -13,10 +13,10 @@ export const loginSchema = z.object({
     userName: z
         .string()
         .trim()
-        .min(1, { message: 'El usuario o cédula es obligatorio' }),
+        .min(1, { message: 'El nombre de usuario o cédula es obligatorio' }),
     password: z
         .string()
-        .min(1, { message: 'La contraseña es obligatoria' }), 
+        .min(1, { message: 'La contraseña es obligatoria' }),
 });
 
 
@@ -28,7 +28,7 @@ export const activarCuentaSchema = z
             .min(1, { message: 'Debes confirmar la contraseña' }),
     })
     .refine((data) => data.nuevaPassword === data.confirmarPassword, {
-        message: 'Las contraseña no coinciden',
+        message: 'Las contraseñas no coinciden',
         path: ['confirmarPassword'],
     });
 
@@ -41,7 +41,7 @@ export const actualizarContraseniaSchema = z
         confirmarNuevaContrasenia: z.string().min(1, 'Debes confirmar la contraseña'),
     })
     .refine((data) => data.nuevaContrasenia === data.confirmarNuevaContrasenia, {
-        message: 'Las contraseña nueva no coinciden',
+        message: 'Las contraseñas nuevas no coinciden',
         path: ['confirmarNuevaContrasenia'],
     })
     .refine((data) => data.contraseniaActual !== data.nuevaContrasenia, {

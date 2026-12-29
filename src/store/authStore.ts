@@ -4,8 +4,9 @@ import { persist } from 'zustand/middleware';
 export type Rol = 'ADMINISTRADOR' | 'ADMINISTRATIVO' | 'TECNICO' | 'CLIENTE';
 
 export interface User {
-  id: number;
   name: string;
+  fullName?: string;
+  displayName?: string;
   role: Rol;
   requiereCambioClave: boolean;
 }

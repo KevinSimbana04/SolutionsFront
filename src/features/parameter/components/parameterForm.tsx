@@ -1,11 +1,13 @@
 import { useEffect, useState } from "react";
-import { isAxiosError } from "axios";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
 
-import { parametrosService } from "../api/parametro.service";
-import { parametrosSchema, type ParametrosFormData } from "../schema/parametro.schema";
+import { FormField } from "@/components/form";
+import { Button, Input } from "@/components/ui";
+import { getErrorMessage } from "@/lib";
+import { parametrosService } from "../api/parameter.service";
+import { parametrosSchema, type ParametrosFormData } from "../schema/parameter.schema";
 import type { ParametroGeneral } from "../types";
 
 const valoresIniciales: ParametrosFormData = {
@@ -15,16 +17,6 @@ const valoresIniciales: ParametrosFormData = {
     tiempoLimiteDiagnostico: 3,
     tiempoLimitePresupuesto: 3,
 };
-
-function getErrorMessage(error: unknown, fallback: string): string {
-    if (isAxiosError<{ mensaje?: string }>(error) && error.response?.data?.mensaje) {
-        return error.response.data.mensaje;
-    }
-    return fallback;
-}
-
-const inputClassName =
-    "w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
 
 export default function ParametrosForm() {
     const [isLoading, setIsLoading] = useState(true);
@@ -85,87 +77,92 @@ export default function ParametrosForm() {
             ) : (
                 <form onSubmit={handleSubmit(onSubmit)} noValidate>
                     <div className="grid gap-5 md:grid-cols-2">
-                        {/* IVA */}
-                        <div>
-                            <label htmlFor="iva" className="block text-label font-medium text-dark mb-1">IVA (%)</label>
-                            <input
+                        <FormField
+                            label="IVA (%)"
+                            htmlFor="iva"
+                            error={errors.iva?.message}
+                            labelClassName="font-medium"
+                        >
+                            <Input
                                 id="iva"
                                 type="number"
-                                aria-invalid={Boolean(errors.iva)}
-                                className={inputClassName}
+                                hasError={Boolean(errors.iva)}
                                 {...register("iva", { valueAsNumber: true })}
                             />
-                            {errors.iva && <span className="mt-1 block text-xs text-red-600">{errors.iva.message}</span>}
-                        </div>
+                        </FormField>
 
-                        {/* Tiempo Garantía */}
-                        <div>
-                            <label htmlFor="tiempoGarantia" className="block text-label font-medium text-dark mb-1">Garantía (Meses)</label>
-                            <input
+                        <FormField
+                            label="Garantía (Meses)"
+                            htmlFor="tiempoGarantia"
+                            error={errors.tiempoGarantia?.message}
+                            labelClassName="font-medium"
+                        >
+                            <Input
                                 id="tiempoGarantia"
                                 type="number"
-                                aria-invalid={Boolean(errors.tiempoGarantia)}
-                                className={inputClassName}
+                                hasError={Boolean(errors.tiempoGarantia)}
                                 {...register("tiempoGarantia", { valueAsNumber: true })}
                             />
-                            {errors.tiempoGarantia && <span className="mt-1 block text-xs text-red-600">{errors.tiempoGarantia.message}</span>}
-                        </div>
+                        </FormField>
 
-                        {/* Tiempo Máximo Entrega */}
-                        <div>
-                            <label htmlFor="tiempoMaximoEntrega" className="block text-label font-medium text-dark mb-1">Max. Entrega (Días)</label>
-                            <input
+                        <FormField
+                            label="Max. Entrega (Días)"
+                            htmlFor="tiempoMaximoEntrega"
+                            error={errors.tiempoMaximoEntrega?.message}
+                            labelClassName="font-medium"
+                        >
+                            <Input
                                 id="tiempoMaximoEntrega"
                                 type="number"
-                                aria-invalid={Boolean(errors.tiempoMaximoEntrega)}
-                                className={inputClassName}
+                                hasError={Boolean(errors.tiempoMaximoEntrega)}
                                 {...register("tiempoMaximoEntrega", { valueAsNumber: true })}
                             />
-                            {errors.tiempoMaximoEntrega && <span className="mt-1 block text-xs text-red-600">{errors.tiempoMaximoEntrega.message}</span>}
-                        </div>
+                        </FormField>
 
-                        {/* Límite Diagnóstico */}
-                        <div>
-                            <label htmlFor="tiempoLimiteDiagnostico" className="block text-label font-medium text-dark mb-1">Límite Diagnóstico (Días)</label>
-                            <input
+                        <FormField
+                            label="Límite Diagnóstico (Días)"
+                            htmlFor="tiempoLimiteDiagnostico"
+                            error={errors.tiempoLimiteDiagnostico?.message}
+                            labelClassName="font-medium"
+                        >
+                            <Input
                                 id="tiempoLimiteDiagnostico"
                                 type="number"
-                                aria-invalid={Boolean(errors.tiempoLimiteDiagnostico)}
-                                className={inputClassName}
+                                hasError={Boolean(errors.tiempoLimiteDiagnostico)}
                                 {...register("tiempoLimiteDiagnostico", { valueAsNumber: true })}
                             />
-                            {errors.tiempoLimiteDiagnostico && <span className="mt-1 block text-xs text-red-600">{errors.tiempoLimiteDiagnostico.message}</span>}
-                        </div>
+                        </FormField>
 
-                        {/* Límite Presupuesto */}
-                        <div>
-                            <label htmlFor="tiempoLimitePresupuesto" className="block text-label font-medium text-dark mb-1">Límite Presupuesto (Días)</label>
-                            <input
+                        <FormField
+                            label="Límite Presupuesto (Días)"
+                            htmlFor="tiempoLimitePresupuesto"
+                            error={errors.tiempoLimitePresupuesto?.message}
+                            labelClassName="font-medium"
+                        >
+                            <Input
                                 id="tiempoLimitePresupuesto"
                                 type="number"
-                                aria-invalid={Boolean(errors.tiempoLimitePresupuesto)}
-                                className={inputClassName}
+                                hasError={Boolean(errors.tiempoLimitePresupuesto)}
                                 {...register("tiempoLimitePresupuesto", { valueAsNumber: true })}
                             />
-                            {errors.tiempoLimitePresupuesto && <span className="mt-1 block text-xs text-red-600">{errors.tiempoLimitePresupuesto.message}</span>}
-                        </div>
+                        </FormField>
                     </div>
 
                     <div className="mt-8 flex justify-end gap-3">
-                        <button
-                            type="button"
+                        <Button
+                            variant="secondary"
                             onClick={() => setReloadCount((c) => c + 1)}
-                            className="rounded-lg border border-gray-300 px-5 py-2.5 text-main text-gray-700 hover:bg-gray-50 transition-colors"
+                            className="px-5"
                         >
                             Restaurar
-                        </button>
-                        <button
+                        </Button>
+                        <Button
                             type="submit"
                             disabled={isSubmitting}
-                            className="rounded-lg bg-primary px-5 py-2.5 text-main font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-gray-400"
+                            className="px-5"
                         >
                             {isSubmitting ? "Guardando..." : "Guardar cambios"}
-                        </button>
+                        </Button>
                     </div>
                 </form>
             )}

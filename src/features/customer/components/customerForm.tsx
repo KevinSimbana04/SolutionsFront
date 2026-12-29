@@ -1,7 +1,9 @@
-import axios from "axios";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { toast } from "react-toastify";
+import { FormField } from "@/components/form";
+import { Button, Input } from "@/components/ui";
+import { getErrorMessage, sanitizarDireccion, soloDigitos, soloLetras } from "@/lib";
 import { clienteService } from "../api/customer.service";
 import { clienteSchema, type ClienteFormData } from "../schema/customer.schema";
 
@@ -45,13 +47,9 @@ export default function ClienteForm({ onCreated }: ClienteFormProps) {
             toast.success(response.mensaje || "Cliente creado correctamente.");
             reset();
             onCreated?.();
-           
+
         } catch (error) {
-            if (axios.isAxiosError<{ mensaje?: string }>(error) && error.response?.data?.mensaje) {
-                toast.error(error.response.data.mensaje);
-            } else {
-                toast.error("No se pudo crear el cliente. Inténtalo de nuevo.");
-            }
+            toast.error(getErrorMessage(error, "No se pudo crear el cliente. Inténtalo de nuevo."));
         }
     };
 
@@ -61,34 +59,44 @@ export default function ClienteForm({ onCreated }: ClienteFormProps) {
                 <div>
                     <h1 className="text-h1 text-dark">Registrar cliente</h1>
                     <p className="mb-6 mt-1 text-footer text-gray-500">
-                    Completa los datos para crear una cuenta de cliente.
+                        Completa los datos para crear una cuenta de cliente.
                     </p>
                 </div>
-            </div>            
+            </div>
             <form onSubmit={handleSubmit(onSubmit)} noValidate>
                 <section aria-labelledby="cliente-datos-title" className="mb-5">
                     <h2 id="cliente-datos-title" className="mb-3 text-h3 text-primary">Identificación del cliente</h2>
                     <div className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
                         {datosCliente.map(({ name, label, type, placeholder }) => (
-                            <div className="mb-4" key={name}>
-                                <label htmlFor={`cliente-${name}`} className="mb-1 block text-label text-dark">
-                                    {label}
-                                </label>
-                                <input
+                            <FormField
+                                key={name}
+                                label={label}
+                                htmlFor={`cliente-${name}`}
+                                error={errors[name]?.message}
+                                className="mb-4"
+                            >
+                                <Input
                                     id={`cliente-${name}`}
                                     type={type}
                                     autoComplete="off"
                                     placeholder={placeholder}
-                                    aria-invalid={Boolean(errors[name])}
-                                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                                    {...register(name)}
+                                    {...(name === 'identificacion' ? {
+                                        inputMode: 'numeric',
+                                        pattern: '[0-9]*',
+                                        maxLength: 10,
+                                    } : {})}
+                                    hasError={Boolean(errors[name])}
+                                    {...register(name, name === 'identificacion' ? {
+                                        onChange: (event) => {
+                                            event.target.value = soloDigitos(event.target.value, 10);
+                                        },
+                                    } : name === 'nombres' || name === 'apellidos' ? {
+                                        onChange: (event) => {
+                                            event.target.value = soloLetras(event.target.value);
+                                        },
+                                    } : {})}
                                 />
-                                {errors[name] && (
-                                    <span className="mt-1 block text-xs text-red-600" role="alert">
-                                        {errors[name]?.message}
-                                    </span>
-                                )}
-                            </div>
+                            </FormField>
                         ))}
                     </div>
                 </section>
@@ -97,45 +105,55 @@ export default function ClienteForm({ onCreated }: ClienteFormProps) {
                     <h2 id="cliente-contacto-title" className="mb-3 text-h3 text-primary">Contacto y domicilio</h2>
                     <div className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
                         {datosContacto.map(({ name, label, type, placeholder }) => (
-                            <div className="mb-4" key={name}>
-                                <label htmlFor={`cliente-${name}`} className="mb-1 block text-label text-dark">
-                                    {label}
-                                </label>
-                                <input
+                            <FormField
+                                key={name}
+                                label={label}
+                                htmlFor={`cliente-${name}`}
+                                error={errors[name]?.message}
+                                className="mb-4"
+                            >
+                                <Input
                                     id={`cliente-${name}`}
                                     type={type}
                                     autoComplete={name === "correo" ? "email" : "off"}
                                     placeholder={placeholder}
-                                    aria-invalid={Boolean(errors[name])}
-                                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                                    {...register(name)}
+                                    {...(name === 'telefono' ? {
+                                        inputMode: 'numeric',
+                                        pattern: '[0-9]*',
+                                        maxLength: 10,
+                                    } : {})}
+                                    hasError={Boolean(errors[name])}
+                                    {...register(name, name === 'telefono' ? {
+                                        onChange: (event) => {
+                                            event.target.value = soloDigitos(event.target.value, 10);
+                                        },
+                                    } : name === 'direccion' ? {
+                                        onChange: (event) => {
+                                            event.target.value = sanitizarDireccion(event.target.value);
+                                        },
+                                    } : {})}
                                 />
-                                {errors[name] && (
-                                    <span className="mt-1 block text-xs text-red-600" role="alert">
-                                        {errors[name]?.message}
-                                    </span>
-                                )}
-                            </div>
+                            </FormField>
                         ))}
                     </div>
                 </section>
-                
+
                 <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-                    <button
-                        type="button"
+                    <Button
+                        variant="secondary"
                         onClick={() => reset()}
                         disabled={isSubmitting}
-                        className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-main font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                        className="w-full sm:w-auto"
                     >
                         Cancelar
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="submit"
                         disabled={isSubmitting}
-                        className="w-full rounded-lg bg-primary px-4 py-2.5 text-main font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-gray-400 sm:w-auto"
+                        className="w-full sm:w-auto"
                     >
                         {isSubmitting ? "Guardando..." : "Crear cliente"}
-                    </button>
+                    </Button>
                 </div>
             </form>
         </section>

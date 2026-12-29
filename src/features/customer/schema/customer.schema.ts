@@ -8,15 +8,23 @@ export const clienteSchema = z.object({
     nombres: z
         .string()
         .trim()
-        .min(3, { message: 'El nombre debe tener al menos 3 caracteres' })
-        .max(15, { message: 'Los nombres no pueden exceder los 15 caracteres' })
-        .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/, { message: 'El nombre solo puede contener letras y espacios' }),
+        .min(1, { message: 'El nombre es obligatorio' })
+        .pipe(
+            z.string()
+                .min(3, { message: 'Ingresa al menos 3 caracteres' })
+                .max(25, { message: 'No puede exceder los 25 caracteres' })
+                .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/, { message: 'El nombre solo puede contener letras y espacios' })
+        ),
     apellidos: z
         .string()
         .trim()
-        .min(3, { message: 'El apellido debe tener al menos 3 caracteres' })
-        .max(15, { message: 'El apellido no puede exceder los 15 caracteres' })
-        .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/, { message: 'El apellido solo puede contener letras y espacios' }),
+        .min(1, { message: 'El apellido es obligatorio' })
+        .pipe(
+            z.string()
+                .min(3, { message: 'Ingresa al menos 3 caracteres' })
+                .max(25, { message: 'No puede exceder los 25 caracteres' })
+                .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/, { message: 'El apellido solo puede contener letras y espacios' })
+        ),
     telefono: z
         .string()
         .trim()

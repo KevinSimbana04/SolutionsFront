@@ -1,8 +1,10 @@
-import { isAxiosError } from 'axios';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import { toast } from 'react-toastify';
 
+import { FormField } from '@/components/form';
+import { Button, Input, Select } from '@/components/ui';
+import { getErrorMessage, sanitizarDireccion, soloDigitos, soloLetras } from '@/lib';
 import { empleadoService } from '../api/employee.service';
 import { empleadoSchema, type EmpleadoFormData } from '../schema/employee.schema';
 
@@ -43,11 +45,7 @@ export default function EmpleadoForm({ onCreated }: EmpleadoFormProps) {
             reset();
             onCreated?.();
         } catch (error) {
-            if (isAxiosError<{ mensaje?: string }>(error) && error.response?.data?.mensaje) {
-                toast.error(error.response.data.mensaje);
-            } else {
-                toast.error('No se pudo crear el empleado. Inténtalo de nuevo.');
-            }
+            toast.error(getErrorMessage(error, 'No se pudo crear el empleado. Inténtalo de nuevo.'));
         }
     };
 
@@ -57,7 +55,7 @@ export default function EmpleadoForm({ onCreated }: EmpleadoFormProps) {
                 <div>
                     <h1 className="text-h1 text-dark">Registrar empleado</h1>
                     <p className="mt-1 text-footer text-gray-500">
-                    Completa los datos para crear una cuenta de empleado.</p>
+                        Completa los datos para crear una cuenta de empleado.</p>
                 </div>
             </div>
             <form id="empleado-form" onSubmit={handleSubmit(onSubmit)} noValidate>
@@ -65,23 +63,35 @@ export default function EmpleadoForm({ onCreated }: EmpleadoFormProps) {
                     <h2 id="empleado-personales-title" className="mb-3 text-h3 text-primary">Datos personales</h2>
                     <div className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
                         {datosPersonales.map(({ name, label, type, placeholder }) => (
-                            <div className="mb-4" key={name}>
-                                <label htmlFor={name} className="mb-1 block text-label text-dark">{label}</label>
-                                <input
+                            <FormField
+                                key={name}
+                                label={label}
+                                htmlFor={name}
+                                error={errors[name]?.message}
+                                className="mb-4"
+                            >
+                                <Input
                                     id={name}
                                     type={type}
                                     autoComplete="off"
                                     placeholder={placeholder}
-                                    aria-invalid={Boolean(errors[name])}
-                                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                                    {...register(name)}
+                                    {...(name === 'identificacion' ? {
+                                        inputMode: 'numeric',
+                                        pattern: '[0-9]*',
+                                        maxLength: 10,
+                                    } : {})}
+                                    hasError={Boolean(errors[name])}
+                                    {...register(name, name === 'identificacion' ? {
+                                        onChange: (event) => {
+                                            event.target.value = soloDigitos(event.target.value, 10);
+                                        },
+                                    } : name === 'nombres' || name === 'apellidos' ? {
+                                        onChange: (event) => {
+                                            event.target.value = soloLetras(event.target.value);
+                                        },
+                                    } : {})}
                                 />
-                                {errors[name] && (
-                                    <span className="mt-1 block text-xs text-red-600" role="alert">
-                                        {errors[name]?.message}
-                                    </span>
-                                )}
-                            </div>
+                            </FormField>
                         ))}
                     </div>
                 </section>
@@ -90,23 +100,35 @@ export default function EmpleadoForm({ onCreated }: EmpleadoFormProps) {
                     <h2 id="empleado-contacto-title" className="mb-3 text-h3 text-primary">Información de contacto</h2>
                     <div className="grid gap-x-6 sm:grid-cols-2 xl:grid-cols-3">
                         {datosContacto.map(({ name, label, type, placeholder }) => (
-                            <div className="mb-4" key={name}>
-                                <label htmlFor={name} className="mb-1 block text-label text-dark">{label}</label>
-                                <input
+                            <FormField
+                                key={name}
+                                label={label}
+                                htmlFor={name}
+                                error={errors[name]?.message}
+                                className="mb-4"
+                            >
+                                <Input
                                     id={name}
                                     type={type}
                                     autoComplete={name === 'correo' ? 'email' : 'off'}
                                     placeholder={placeholder}
-                                    aria-invalid={Boolean(errors[name])}
-                                    className="w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                                    {...register(name)}
+                                    {...(name === 'telefono' ? {
+                                        inputMode: 'numeric',
+                                        pattern: '[0-9]*',
+                                        maxLength: 10,
+                                    } : {})}
+                                    hasError={Boolean(errors[name])}
+                                    {...register(name, name === 'telefono' ? {
+                                        onChange: (event) => {
+                                            event.target.value = soloDigitos(event.target.value, 10);
+                                        },
+                                    } : name === 'direccion' ? {
+                                        onChange: (event) => {
+                                            event.target.value = sanitizarDireccion(event.target.value);
+                                        },
+                                    } : {})}
                                 />
-                                {errors[name] && (
-                                    <span className="mt-1 block text-xs text-red-600" role="alert">
-                                        {errors[name]?.message}
-                                    </span>
-                                )}
-                            </div>
+                            </FormField>
                         ))}
                     </div>
                 </section>
@@ -114,55 +136,63 @@ export default function EmpleadoForm({ onCreated }: EmpleadoFormProps) {
                 <section aria-labelledby="empleado-laboral-title" className="mb-5">
                     <h2 id="empleado-laboral-title" className="mb-3 text-h3 text-primary">Perfil laboral</h2>
                     <div className="grid gap-x-6 sm:grid-cols-2">
-                        <div className="mb-4">
-                            <label htmlFor="cargo" className="mb-1 block text-label text-dark">Cargo</label>
-                            <input
+                        <FormField
+                            label="Cargo"
+                            htmlFor="cargo"
+                            error={errors.cargo?.message}
+                            className="mb-4"
+                        >
+                            <Input
                                 id="cargo"
                                 type="text"
                                 autoComplete="off"
                                 placeholder="Cargo que desempeña el empleado"
-                                aria-invalid={Boolean(errors.cargo)}
-                                className="w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
-                                {...register('cargo')}
+                                hasError={Boolean(errors.cargo)}
+                                {...register('cargo', {
+                                    onChange: (event) => {
+                                        event.target.value = soloLetras(event.target.value);
+                                    },
+                                })}
                             />
-                            {errors.cargo && <span className="mt-1 block text-xs text-red-600" role="alert">{errors.cargo.message}</span>}
-                        </div>
+                        </FormField>
 
-                        <div className="mb-4">
-                            <label htmlFor="rol" className="mb-1 block text-label text-dark">Rol</label>
-                            <select
+                        <FormField
+                            label="Rol"
+                            htmlFor="rol"
+                            error={errors.rol?.message}
+                            className="mb-4"
+                        >
+                            <Select
                                 id="rol"
-                                aria-invalid={Boolean(errors.rol)}
-                                className="w-full rounded-md border border-gray-300 bg-white px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary"
+                                hasError={Boolean(errors.rol)}
                                 {...register('rol')}
                             >
                                 <option value="">Selecciona un rol</option>
                                 <option value="ADMINISTRADOR">Administrador</option>
                                 <option value="ADMINISTRATIVO">Administrativo</option>
                                 <option value="TECNICO">Técnico</option>
-                            </select>
-                            {errors.rol && <span className="mt-1 block text-xs text-red-600" role="alert">{errors.rol.message}</span>}
-                        </div>
+                            </Select>
+                        </FormField>
                     </div>
                 </section>
                 <div className="flex flex-col gap-3 sm:flex-row sm:justify-end">
-                    <button
-                        type="button"
+                    <Button
+                        variant="secondary"
                         onClick={() => reset()}
                         disabled={isSubmitting}
-                        className="w-full rounded-lg border border-gray-300 px-4 py-2.5 text-main font-medium text-gray-700 transition-colors hover:bg-gray-50 disabled:cursor-not-allowed disabled:opacity-60 sm:w-auto"
+                        className="w-full sm:w-auto"
                     >
                         Cancelar
-                    </button>
-                    <button
+                    </Button>
+                    <Button
                         type="submit"
                         form="empleado-form"
                         disabled={isSubmitting}
-                        className="w-full rounded-lg bg-primary px-4 py-2.5 text-main font-medium text-white shadow-sm transition-colors hover:bg-primary-hover disabled:cursor-not-allowed disabled:bg-gray-400 sm:w-auto"
+                        className="w-full sm:w-auto"
                     >
                         {isSubmitting ? 'Guardando...' : 'Crear Empleado'}
-                    </button>
-                </div>                
+                    </Button>
+                </div>
             </form>
         </section>
     );

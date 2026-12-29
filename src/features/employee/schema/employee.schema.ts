@@ -8,19 +8,33 @@ export const empleadoSchema = z.object({
     nombres: z
         .string()
         .trim()
-        .min(3, { message: 'El nombre debe tener al menos 3 caracteres' })
-        .max(15, { message: 'Los nombres no pueden exceder los 15 caracteres' })
-        .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/, { message: 'El nombre solo puede contener letras y espacios' }),
+        .min(1, { message: 'El nombre es obligatorio' })
+        .pipe(
+            z.string()
+                .min(3, { message: 'Ingresa al menos 3 caracteres' })
+                .max(25, { message: 'No puede exceder los 25 caracteres' })
+                .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/, { message: 'El nombre solo puede contener letras y espacios' })
+        ),
     apellidos: z
         .string()
         .trim()
-        .min(3, { message: 'El apellido debe tener al menos 3 caracteres' })
-        .max(15, { message: 'El apellido no puede exceder los 15 caracteres' })
-        .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑ\s]+$/, { message: 'El apellido solo puede contener letras y espacios' }),
+        .min(1, { message: 'El apellido es obligatorio' })
+        .pipe(
+            z.string()
+                .min(3, { message: 'Ingresa al menos 3 caracteres' })
+                .max(25, { message: 'No puede exceder los 25 caracteres' })
+                .regex(/^[a-zA-ZáéíóúÁÉÍÓÚñÑüÜ\s]+$/, { message: 'El apellido contiene caracteres no permitidos' })
+        ),
     telefono: z
         .string()
         .trim()
-        .regex(/^\d{10}$/, { message: 'El teléfono debe contener exactamente 10 dígitos' }),
+        .min(1, { message: 'El teléfono es obligatorio' })
+        .pipe(
+            z.string()
+                .min(9, { message: 'Ingresa al menos 9 dígitos' })
+                .max(10, { message: 'No puede exceder los 10 dígitos' })
+                .regex(/^(09\d{8}|0[2-7]\d{7})$/, { message: 'Ingresa un teléfono ecuatoriano válido' })
+        ),
     correo: z
         .string()
         .trim()

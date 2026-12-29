@@ -1,29 +1,13 @@
 import { useLocation } from "react-router-dom";
 import { LuBell, LuChevronRight } from "react-icons/lu";
+import { ROUTE_BREADCRUMBS } from "@/app/router/routes.config";
+import { Avatar } from "@/components/ui";
 import { useAuthStore } from "@/store/authStore";
 
 interface TopBarProps {
     category?: string;
     title?: string;
 }
-
-const ROUTE_CONFIG: Record<string, { category: string; title: string }> = {
-    "/admin/home": { category: "Operación", title: "Panel general" },
-    "/admin/user": { category: "Operación", title: "Usuarios" },
-    "/admin/setting": { category: "Administración", title: "Configuración" },
-    "/admin/payments": { category: "Operación", title: "Cobros y pagos" },
-
-    "/administrativo/home": { category: "Operación", title: "Panel general" },
-    "/administrativo/customer": { category: "Operación", title: "Clientes" },
-    "/administrativo/equipment": { category: "Operación", title: "Equipos" },
-    "/administrativo/payments": { category: "Operación", title: "Pagos y entregas" },
-
-    "/admin/orders": { category: "Operación", title: "Órdenes de trabajo" },
-    "/administrativo/order": { category: "Operación", title: "Órdenes de trabajo" },
-    "/tecnico/home": { category: "Taller", title: "Bandeja de trabajo" },
-    "/cliente/home": { category: "Mi cuenta", title: "Mis reparaciones" },
-    "/cliente/payments": { category: "Mi cuenta", title: "Mis pagos" },
-};
 
 function formatSegment(segment: string): string {
     return segment.charAt(0).toUpperCase() + segment.slice(1).replace(/-/g, " ");
@@ -32,8 +16,9 @@ function formatSegment(segment: string): string {
 export default function TopBar({ category, title }: TopBarProps) {
     const location = useLocation();
     const { user } = useAuthStore();
+    const displayName = user?.fullName || user?.name;
 
-    const currentRoute = ROUTE_CONFIG[location.pathname];
+    const currentRoute = ROUTE_BREADCRUMBS[location.pathname];
     const segments = location.pathname.split("/").filter(Boolean);
     const fallbackCategory = segments[0] ? formatSegment(segments[0]) : "Inicio";
     const fallbackTitle = segments[1] ? formatSegment(segments[1]) : "Panel general";
@@ -58,12 +43,7 @@ export default function TopBar({ category, title }: TopBarProps) {
                     <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-primary rounded-full ring-2 ring-white" />
                 </button>
                 <div className="h-6 w-px bg-gray-200 mx-1" />
-                <div
-                    title={user?.name || "Usuario"}
-                    className="w-9 h-9 rounded-full bg-primary/10 text-primary font-bold flex items-center justify-center text-sm cursor-default"
-                >
-                    {user?.name ? user.name.charAt(0).toUpperCase() : "U"}
-                </div>
+                <Avatar name={displayName} className="cursor-default" />
             </div>
         </header>
     );

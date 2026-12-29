@@ -1,95 +1,102 @@
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
+import type { ReactNode } from 'react';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { DashboardLayout } from '@/components/layout';
+import { usePageTitle } from '@/hooks';
 import ProtectedRoute from './protectedRoute';
-import UsePageTitle from './usePageTitle';
+import { ROUTES } from './routes.config';
 
-//Paginas Publicas
-import DashboardLayout from '@/components/layout/dashboardLayout';
-import Login from '@/pages/Auth/login';
+// Páginas públicas / sistema
 import ActivarCuentaPage from '@/pages/Auth/activarCuenta';
 import ConfigurarCredencialesPage from '@/pages/Auth/configurarCredenciales';
+import Login from '@/pages/Auth/login';
+import NotFound from '@/pages/notFound';
+import Unauthorized from '@/pages/unauthorized';
 
-
-//Paginas de Administrador
-import AdminUser from '@/pages/Admin/adminUser';
-import AdminSetting from '@/pages/Admin/adminSetting';
+// Páginas de Administrador
+import AdminHome from '@/pages/Admin/adminHome';
 import AdminOrdersPage from '@/pages/Admin/adminOrders';
+import AdminPaymentsPage from '@/pages/Admin/adminPayments';
+import AdminSetting from '@/pages/Admin/adminSetting';
+import AdminUser from '@/pages/Admin/adminUser';
 
-//Paginas de Administrativo
-import AdminisHome from '@/pages/Adminis/adminisHome';
+// Páginas de Administrativo
+import AdminisCustomerPage from '@/pages/Adminis/adminisCustomer';
 import AdminisEquipmentPage from '@/pages/Adminis/adminisEquipment';
-import AdminisCustomerPage from '@/pages/Adminis/admnisCustomer';
+import AdminisHome from '@/pages/Adminis/adminisHome';
 import AdminisOrderPage from '@/pages/Adminis/adminisOrder';
+import AdminisPaymentsPage from '@/pages/Adminis/adminisPayments';
 
-//Paginas de Técnico
+// Páginas de Técnico
+import TechnicalFinishedOrders from '@/pages/Technical/technicalFinishedOrders';
 import TechnicalHome from '@/pages/Technical/technicalHome';
 import TechnicalOrdersInProgress from '@/pages/Technical/technicalInProgressOrders';
-import TechnicalFinishedOrders from '@/pages/Technical/technicalFinishedOrders';
 
-//Paginas de Cliente
-import CustomerHome from '@/pages/Customer/customerHome';
-import AdminPaymentsPage from '@/pages/Admin/adminPayments';
-import AdminisPaymentsPage from '@/pages/Adminis/adminisPayments';
-import CustomerPaymentsPage from '@/pages/Customer/customerPayments';
+// Páginas de Cliente
 import CustomerEquipmentsPage from '@/pages/Customer/customerEquipments';
+import CustomerHome from '@/pages/Customer/customerHome';
+import CustomerPaymentsPage from '@/pages/Customer/customerPayments';
 
 interface PageWrapperProps {
   title: string;
-  children: React.ReactNode;
+  children: ReactNode;
 }
 
 function PageWrapper({ title, children }: PageWrapperProps) {
-  UsePageTitle(title);
+  usePageTitle(title);
   return <>{children}</>;
 }
+
 export function AppRouter() {
   return (
     <BrowserRouter>
       <Routes>
-        <Route path="/login" element={<PageWrapper title="Iniciar Sesión"><Login /></PageWrapper>} />
-        <Route path="/unauthorized" element={<PageWrapper title="No Autorizado"><div className="p-10 text-red-500">No autorizado</div></PageWrapper>} />
-        <Route path="/activar-cuenta" element={<PageWrapper title="Activar Cuenta"><ActivarCuentaPage /></PageWrapper>} />
-        <Route path="/configurar-credenciales" element={<PageWrapper title="Configurar Credenciales"><ConfigurarCredencialesPage /></PageWrapper>} />
+        <Route path={ROUTES.ROOT} element={<Navigate to={ROUTES.LOGIN} replace />} />
+        <Route path={ROUTES.LOGIN} element={<PageWrapper title="Iniciar Sesión"><Login /></PageWrapper>} />
+        <Route path={ROUTES.UNAUTHORIZED} element={<PageWrapper title="No Autorizado"><Unauthorized /></PageWrapper>} />
+        <Route path={ROUTES.ACTIVATE_ACCOUNT} element={<PageWrapper title="Activar Cuenta"><ActivarCuentaPage /></PageWrapper>} />
+        <Route path={ROUTES.CONFIGURE_CREDENTIALS} element={<PageWrapper title="Configurar Credenciales"><ConfigurarCredencialesPage /></PageWrapper>} />
 
         {/* Módulo Administrador */}
         <Route element={<ProtectedRoute allowedRoles={['ADMINISTRADOR']} />}>
           <Route element={<DashboardLayout />}>
-             <Route path="/admin/home" element={<PageWrapper title="Panel Principal Administrador"><div>Panel Principal Administrador</div></PageWrapper>} />
-             <Route path="/admin/user" element={<PageWrapper title="Usuarios"><AdminUser /></PageWrapper>} />
-             <Route path="/admin/setting" element={<PageWrapper title="Configuración"><AdminSetting/></PageWrapper>} />
-             <Route path="/admin/orders" element={<PageWrapper title="Órdenes de trabajo"><AdminOrdersPage /></PageWrapper>} />
-             <Route path="/admin/payments" element={<PageWrapper title="Cobros y pagos"><AdminPaymentsPage /></PageWrapper>} />
+            <Route path={ROUTES.ADMIN_HOME} element={<PageWrapper title="Panel Principal Administrador"><AdminHome /></PageWrapper>} />
+            <Route path={ROUTES.ADMIN_USERS} element={<PageWrapper title="Usuarios"><AdminUser /></PageWrapper>} />
+            <Route path={ROUTES.ADMIN_ORDERS} element={<PageWrapper title="Órdenes de trabajo"><AdminOrdersPage /></PageWrapper>} />
+            <Route path={ROUTES.ADMIN_PAYMENTS} element={<PageWrapper title="Cobros y pagos"><AdminPaymentsPage /></PageWrapper>} />
+            <Route path={ROUTES.ADMIN_SETTINGS} element={<PageWrapper title="Configuración"><AdminSetting /></PageWrapper>} />
           </Route>
         </Route>
 
         {/* Módulo Administrativo */}
         <Route element={<ProtectedRoute allowedRoles={['ADMINISTRATIVO']} />}>
           <Route element={<DashboardLayout />}>
-            <Route path="/administrativo/home" element={<PageWrapper title="Panel Principal Administrativo"><AdminisHome /></PageWrapper>} />
-            <Route path="/administrativo/customer" element={<PageWrapper title="Clientes"><AdminisCustomerPage/></PageWrapper>} />
-            <Route path="/administrativo/equipment" element={<PageWrapper title="Equipos"><AdminisEquipmentPage/></PageWrapper>}/>
-            <Route path="/administrativo/order" element={<PageWrapper title="Órdenes"><AdminisOrderPage/></PageWrapper>} />
-            <Route path="/administrativo/payments" element={<PageWrapper title="Pagos y entregas"><AdminisPaymentsPage /></PageWrapper>} />
+            <Route path={ROUTES.ADMINIS_HOME} element={<PageWrapper title="Panel Principal Administrativo"><AdminisHome /></PageWrapper>} />
+            <Route path={ROUTES.ADMINIS_CUSTOMERS} element={<PageWrapper title="Clientes"><AdminisCustomerPage /></PageWrapper>} />
+            <Route path={ROUTES.ADMINIS_EQUIPMENT} element={<PageWrapper title="Equipos"><AdminisEquipmentPage /></PageWrapper>} />
+            <Route path={ROUTES.ADMINIS_ORDERS} element={<PageWrapper title="Órdenes"><AdminisOrderPage /></PageWrapper>} />
+            <Route path={ROUTES.ADMINIS_PAYMENTS} element={<PageWrapper title="Pagos y entregas"><AdminisPaymentsPage /></PageWrapper>} />
           </Route>
         </Route>
-        
+
         {/* Módulo Técnico */}
         <Route element={<ProtectedRoute allowedRoles={['TECNICO']} />}>
           <Route element={<DashboardLayout />}>
-             <Route path="/tecnico/home" element={<PageWrapper title="Panel Principal Técnico"><TechnicalHome /></PageWrapper>} />
-             <Route path="/tecnico/ordenes" element={<PageWrapper title="Órdenes en proceso"><TechnicalOrdersInProgress /></PageWrapper>} />
-             <Route path="/tecnico/finalizadas" element={<PageWrapper title="Órdenes finalizadas"><TechnicalFinishedOrders /></PageWrapper>} />
+            <Route path={ROUTES.TECHNICAL_HOME} element={<PageWrapper title="Panel Principal Técnico"><TechnicalHome /></PageWrapper>} />
+            <Route path={ROUTES.TECHNICAL_ORDERS} element={<PageWrapper title="Órdenes en proceso"><TechnicalOrdersInProgress /></PageWrapper>} />
+            <Route path={ROUTES.TECHNICAL_FINISHED} element={<PageWrapper title="Órdenes finalizadas"><TechnicalFinishedOrders /></PageWrapper>} />
           </Route>
         </Route>
-        {/* Módulo Cliente */} 
+
+        {/* Módulo Cliente */}
         <Route element={<ProtectedRoute allowedRoles={['CLIENTE']} />}>
           <Route element={<DashboardLayout />}>
-             <Route path="/cliente/home" element={<PageWrapper title="Mis órdenes de trabajo"><CustomerHome /></PageWrapper>} />
-             <Route path="/cliente/payments" element={<PageWrapper title="Mis pagos"><CustomerPaymentsPage /></PageWrapper>} />
-             <Route path="/cliente/equipments" element={<PageWrapper title="Mis equipos"><CustomerEquipmentsPage /></PageWrapper>} />
+            <Route path={ROUTES.CUSTOMER_HOME} element={<PageWrapper title="Mis órdenes de trabajo"><CustomerHome /></PageWrapper>} />
+            <Route path={ROUTES.CUSTOMER_PAYMENTS} element={<PageWrapper title="Mis pagos"><CustomerPaymentsPage /></PageWrapper>} />
+            <Route path={ROUTES.CUSTOMER_EQUIPMENTS} element={<PageWrapper title="Mis equipos"><CustomerEquipmentsPage /></PageWrapper>} />
           </Route>
-        </Route> 
+        </Route>
 
-        <Route path="*" element={<Navigate to="/login" replace />} />
+        <Route path="*" element={<PageWrapper title="Página no encontrada"><NotFound /></PageWrapper>} />
       </Routes>
     </BrowserRouter>
   );
