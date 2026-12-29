@@ -1,29 +1,24 @@
-import { useEffect, useState, type FormEvent } from "react";
-import { toast } from "react-toastify";
+import { useEffect, useState, type FormEvent } from 'react';
+import { toast } from 'react-toastify';
 
-import { empleadoService } from "@/features/employee/api/employee.service";
-import type { TecnicoDisponible } from "@/features/employee/types";
-import { ordenService } from "../api/order.service";
+import { AsyncState } from '@/components/data';
+import { FormField } from '@/components/form';
+import { Button, Input, Modal, Select, Textarea } from '@/components/ui';
+import { empleadoService } from '@/features/employee/api/employee.service';
+import type { TecnicoDisponible } from '@/features/employee/types';
+import { getErrorMessage, sanitizarTextoTecnico } from '@/lib';
+import { ordenService } from '../api/order.service';
 import type {
     ActualizarRecepcionOrdenRequest,
     DetalleOrdenResponse,
     OrdenResponse,
-} from "../types";
-
-import { getErrorMessage } from "@/utils/error.utils"
-
-import ModalShell from "@/components/ui/ModalShell";
-
+} from '../types';
 
 interface OrderReceptionEditModalProps {
     orden: OrdenResponse;
     onClose: () => void;
     onSaved: () => void;
 }
-
-
-const inputClassName =
-    "w-full rounded-md border border-gray-300 px-3 py-2 text-main focus:border-primary focus:outline-none focus:ring-1 focus:ring-primary";
 
 const textoRecepcionValido = /^[a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]+$/;
 
@@ -35,9 +30,9 @@ export default function OrderReceptionEditModal({
     const [tecnicos, setTecnicos] = useState<TecnicoDisponible[]>([]);
     const [detalle, setDetalle] = useState<DetalleOrdenResponse | null>(null);
     const [tecnicoId, setTecnicoId] = useState(String(orden.tecnicoId));
-    const [motivoReasignacion, setMotivoReasignacion] = useState("");
+    const [motivoReasignacion, setMotivoReasignacion] = useState('');
     const [fallaReportada, setFallaReportada] = useState(orden.fallaReportada);
-    const [accesorios, setAccesorios] = useState("");
+    const [accesorios, setAccesorios] = useState('');
     const [valoresIniciales, setValoresIniciales] = useState<{
         fallaReportada: string;
         accesorios: string;
@@ -57,8 +52,8 @@ export default function OrderReceptionEditModal({
                 ]);
                 if (!isCurrent) return;
 
-                const fallaInicial = detalleOrden.datosGenerales.fallaReportada ?? "";
-                const accesoriosIniciales = detalleOrden.accesorios ?? "";
+                const fallaInicial = detalleOrden.datosGenerales.fallaReportada ?? '';
+                const accesoriosIniciales = detalleOrden.accesorios ?? '';
                 setDetalle(detalleOrden);
                 setTecnicos(tecnicosDisponibles);
                 setFallaReportada(fallaInicial);
@@ -70,7 +65,7 @@ export default function OrderReceptionEditModal({
             } catch (error) {
                 if (isCurrent) {
                     setLoadError(true);
-                    toast.error(getErrorMessage(error, "No se pudieron cargar los datos de recepción."));
+                    toast.error(getErrorMessage(error, 'No se pudieron cargar los datos de recepción.'));
                 }
             } finally {
                 if (isCurrent) setIsLoading(false);
@@ -97,38 +92,38 @@ export default function OrderReceptionEditModal({
 
         if (tecnicoCambiado) {
             if (!motivoReasignacion.trim()) {
-                toast.error("El motivo de reasignación es obligatorio.");
+                toast.error('El motivo de reasignación es obligatorio.');
                 return;
             }
             if (motivoReasignacion.trim().length < 10) {
-                toast.error("Justifica la reasignación con al menos 10 caracteres.");
+                toast.error('Justifica la reasignación con al menos 10 caracteres.');
                 return;
             }
             if (!textoRecepcionValido.test(motivoReasignacion.trim())) {
-                toast.error("El motivo contiene caracteres no permitidos.");
+                toast.error('El motivo contiene caracteres no permitidos.');
                 return;
             }
         }
         if (fallaCambiada) {
             if (!fallaFinal) {
-                toast.error("La falla reportada es obligatoria.");
+                toast.error('La falla reportada es obligatoria.');
                 return;
             }
             if (fallaFinal.length < 10) {
-                toast.error("La falla reportada debe tener al menos 10 caracteres.");
+                toast.error('La falla reportada debe tener al menos 10 caracteres.');
                 return;
             }
             if (!textoRecepcionValido.test(fallaFinal)) {
-                toast.error("La falla reportada contiene caracteres no permitidos.");
+                toast.error('La falla reportada contiene caracteres no permitidos.');
                 return;
             }
         }
         if (accesoriosFinales && accesoriosCambiados && !textoRecepcionValido.test(accesoriosFinales)) {
-            toast.error("Los accesorios contienen caracteres no permitidos.");
+            toast.error('Los accesorios contienen caracteres no permitidos.');
             return;
         }
         if (!tecnicoCambiado && !fallaCambiada && !accesoriosCambiados) {
-            toast.info("No hay cambios para guardar.");
+            toast.info('No hay cambios para guardar.');
             return;
         }
 
@@ -143,142 +138,127 @@ export default function OrderReceptionEditModal({
         setIsSubmitting(true);
         try {
             await ordenService.actualizarRecepcion(orden.ordenId, request);
-            toast.success("Cambios de recepción guardados.");
+            toast.success('Cambios de recepción guardados.');
             onSaved();
         } catch (error) {
-            toast.error(getErrorMessage(error, "No se pudieron guardar los cambios."));
+            toast.error(getErrorMessage(error, 'No se pudieron guardar los cambios.'));
         } finally {
             setIsSubmitting(false);
         }
     };
 
+    const sinOtrosTecnicos = !tecnicos.some((tecnico) => tecnico.empleadoId !== orden.tecnicoId);
+
     return (
-        <ModalShell
+        <Modal
             title="Editar recepción y reasignar técnico"
-            subtitle={`${orden.codigo} · ${orden.clienteNombreCompleto} · ${orden.equipoResumen}`}
-            onClose={() => {
-                if (!isSubmitting) onClose();
-            }}
-            maxWidthClass="max-w-2xl"
+            description={`${orden.codigo} · ${orden.clienteNombreCompleto} · ${orden.equipoResumen}`}
+            onClose={onClose}
+            disableClose={isSubmitting}
+            size="2xl"
+            bodyClassName="px-6 py-5"
         >
-                <div className="mb-5 rounded-lg bg-sky-50 px-4 py-3 text-main text-sky-900">
-                    Editable mientras el técnico no confirme la recepción física.
-                </div>
+            <div className="mb-5 rounded-lg bg-sky-50 px-4 py-3 text-main text-sky-900">
+                Editable mientras el técnico no confirme la recepción física.
+            </div>
 
-                {isLoading ? (
-                    <p className="py-8 text-center text-main text-gray-500">
-                        Cargando datos de recepción...
-                    </p>
-                ) : loadError || !detalle ? (
-                    <p className="py-8 text-center text-main text-red-600">
-                        No se pudieron cargar los datos. Cierra la ventana y vuelve a intentarlo.
-                    </p>
-                ) : (
-                    <form onSubmit={guardarCambios} className="space-y-4">
-                        <div>
-                            <label htmlFor="recepcion-tecnico" className="mb-1 block text-label text-dark">
-                                Técnico asignado
-                            </label>
-                            <select
-                                id="recepcion-tecnico"
-                                value={tecnicoId}
-                                onChange={(event) => setTecnicoId(event.target.value)}
-                                disabled={isSubmitting}
-                                className={inputClassName}
-                            >
-                                {!tecnicos.some((tecnico) => tecnico.empleadoId === orden.tecnicoId) && (
-                                    <option value={orden.tecnicoId}>
-                                        {orden.tecnicoNombreCompleto} (asignación actual)
-                                    </option>
-                                )}
-                                {tecnicos.map((tecnico) => (
-                                    <option key={tecnico.empleadoId} value={tecnico.empleadoId}>
-                                        {tecnico.nombres} {tecnico.apellidos}
-                                    </option>
-                                ))}
-                            </select>
-                            {!tecnicos.some((tecnico) => tecnico.empleadoId !== orden.tecnicoId) && (
-                                <p className="mt-1 text-footer text-amber-700">
-                                    No hay otros técnicos disponibles para reasignar esta orden.
-                                </p>
+            {isLoading ? (
+                <AsyncState state="loading" message="Cargando datos de recepción..." />
+            ) : loadError || !detalle ? (
+                <AsyncState
+                    state="error"
+                    message="No se pudieron cargar los datos. Cierra la ventana y vuelve a intentarlo."
+                />
+            ) : (
+                <form onSubmit={guardarCambios} className="space-y-4">
+                    <FormField
+                        label="Técnico asignado"
+                        htmlFor="recepcion-tecnico"
+                        helperText={
+                            sinOtrosTecnicos
+                                ? 'No hay otros técnicos disponibles para reasignar esta orden.'
+                                : undefined
+                        }
+                    >
+                        <Select
+                            id="recepcion-tecnico"
+                            value={tecnicoId}
+                            onChange={(event) => setTecnicoId(event.target.value)}
+                            disabled={isSubmitting}
+                        >
+                            {!tecnicos.some((tecnico) => tecnico.empleadoId === orden.tecnicoId) && (
+                                <option value={orden.tecnicoId}>
+                                    {orden.tecnicoNombreCompleto} (asignación actual)
+                                </option>
                             )}
-                        </div>
+                            {tecnicos.map((tecnico) => (
+                                <option key={tecnico.empleadoId} value={tecnico.empleadoId}>
+                                    {tecnico.nombres} {tecnico.apellidos}
+                                </option>
+                            ))}
+                        </Select>
+                    </FormField>
 
-                        {tecnicoCambiado && (
-                            <div>
-                                <label htmlFor="recepcion-motivo-reasignacion" className="mb-1 block text-label text-dark">
-                                    Motivo de reasignación
-                                </label>
-                                <textarea
-                                    id="recepcion-motivo-reasignacion"
-                                    rows={2}
-                                    minLength={10}
-                                    required
-                                    value={motivoReasignacion}
-                                    onChange={(event) => setMotivoReasignacion(
-                                        event.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]/g, ""),
-                                    )}
-                                    disabled={isSubmitting}
-                                    className={inputClassName}
-                                    placeholder="Explica por qué se asigna a otro técnico (mínimo 10 caracteres)"
-                                />
-                                <p className="mt-1 text-footer text-gray-500">
-                                    La reasignación quedará registrada en el historial de la orden.
-                                </p>
-                            </div>
-                        )}
-
-                        <div>
-                            <label htmlFor="recepcion-falla" className="mb-1 block text-label text-dark">
-                                Falla reportada
-                            </label>
-                            <textarea
-                                id="recepcion-falla"
+                    {tecnicoCambiado && (
+                        <FormField
+                            label="Motivo de reasignación"
+                            htmlFor="recepcion-motivo-reasignacion"
+                            helperText="La reasignación quedará registrada en el historial de la orden."
+                        >
+                            <Textarea
+                                id="recepcion-motivo-reasignacion"
                                 rows={2}
-                                value={fallaReportada}
-                                onChange={(event) => setFallaReportada(
-                                    event.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]/g, ""),
-                                )}
+                                minLength={10}
+                                required
+                                value={motivoReasignacion}
+                                onChange={(event) =>
+                                    setMotivoReasignacion(sanitizarTextoTecnico(event.target.value))
+                                }
                                 disabled={isSubmitting}
-                                className={inputClassName}
+                                placeholder="Explica por qué se asigna a otro técnico (mínimo 10 caracteres)"
                             />
-                        </div>
+                        </FormField>
+                    )}
 
-                        <div>
-                            <label htmlFor="recepcion-accesorios" className="mb-1 block text-label text-dark">
-                                Accesorios entregados
-                            </label>
-                            <input
-                                id="recepcion-accesorios"
-                                type="text"
-                                value={accesorios}
-                                onChange={(event) => setAccesorios(
-                                    event.target.value.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]/g, ""),
-                                )}
-                                disabled={isSubmitting}
-                                className={inputClassName}
-                            />
-                        </div>
+                    <FormField label="Falla reportada" htmlFor="recepcion-falla">
+                        <Textarea
+                            id="recepcion-falla"
+                            rows={2}
+                            value={fallaReportada}
+                            onChange={(event) =>
+                                setFallaReportada(sanitizarTextoTecnico(event.target.value))
+                            }
+                            disabled={isSubmitting}
+                        />
+                    </FormField>
 
-                        <div className="flex justify-end gap-3 border-t border-gray-100 pt-4">
-                            <button
-                                type="button"
-                                onClick={onClose}
-                                disabled={isSubmitting}
-                                className="rounded-lg border border-gray-300 px-4 py-2 text-main font-medium text-gray-700 hover:bg-gray-50 disabled:opacity-60"
-                            >
-                                Cancelar
-                            </button>
-                            <button
-                                type="submit"
-                                disabled={isSubmitting}
-                                className="rounded-lg bg-primary px-4 py-2 text-main font-medium text-white hover:bg-primary-hover disabled:cursor-not-allowed disabled:opacity-60"
-                            >
-                                {isSubmitting ? "Guardando..." : "Guardar cambios"}
-                            </button>
-                        </div>
-                    </form>
-                )}
-        </ModalShell>
+                    <FormField label="Accesorios entregados" htmlFor="recepcion-accesorios">
+                        <Input
+                            id="recepcion-accesorios"
+                            type="text"
+                            value={accesorios}
+                            onChange={(event) =>
+                                setAccesorios(sanitizarTextoTecnico(event.target.value))
+                            }
+                            disabled={isSubmitting}
+                        />
+                    </FormField>
+
+                    <div className="flex justify-end gap-3 border-t border-gray-100 pt-4">
+                        <Button
+                            variant="secondary"
+                            size="sm"
+                            onClick={onClose}
+                            disabled={isSubmitting}
+                        >
+                            Cancelar
+                        </Button>
+                        <Button type="submit" size="sm" disabled={isSubmitting}>
+                            {isSubmitting ? 'Guardando...' : 'Guardar cambios'}
+                        </Button>
+                    </div>
+                </form>
+            )}
+        </Modal>
     );
 }

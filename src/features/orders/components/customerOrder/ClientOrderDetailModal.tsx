@@ -1,12 +1,12 @@
-import { useState } from "react";
+import { useState } from 'react';
 
-import ModalShell from "@/components/ui/ModalShell";
-import OrderStatusBadge from "@/components/ui/OrderStatusBadge";
-import ClientBudgetPanel from "@/features/budgets/components/clientBudget/clientBudgetPanel";
-import { formatearFecha } from "@/utils/date.utils";
-import { ESTADOS_CON_PRESUPUESTO } from "../../constants/orderStatus";
-import type { DetalleOrdenClienteResponse, ResumenOrdenClienteResponse } from "../../types";
-import OrderReviewSection from "@/features/reviews/components/OrderReviewSection";
+import { AsyncState, DetailSection } from '@/components/data';
+import { Modal, OrderStatusBadge } from '@/components/ui';
+import ClientBudgetPanel from '@/features/budgets/components/clientBudget/clientBudgetPanel';
+import OrderReviewSection from '@/features/reviews/components/OrderReviewSection';
+import { formatearFecha } from '@/lib';
+import { ESTADOS_CON_PRESUPUESTO } from '../../constants/orderStatus';
+import type { DetalleOrdenClienteResponse, ResumenOrdenClienteResponse } from '../../types';
 
 interface ClientOrderDetailModalProps {
     orden: ResumenOrdenClienteResponse;
@@ -28,36 +28,39 @@ export default function ClientOrderDetailModal({
     onBudgetResponded,
 }: ClientOrderDetailModalProps) {
     const estadoActual = detalle?.estadoActual ?? orden.estadoOrden;
-    const tienePresupuestoPendiente = estadoActual === "PRESUPUESTO_ENVIADO";
+    const tienePresupuestoPendiente = estadoActual === 'PRESUPUESTO_ENVIADO';
     const mostrarTabPresupuesto = ESTADOS_CON_PRESUPUESTO.has(estadoActual);
-    const [tab, setTab] = useState<"equipo" | "presupuesto">(
-        orden.estadoOrden === "PRESUPUESTO_ENVIADO" ? "presupuesto" : "equipo",
+    const [tab, setTab] = useState<'equipo' | 'presupuesto'>(
+        orden.estadoOrden === 'PRESUPUESTO_ENVIADO' ? 'presupuesto' : 'equipo',
     );
 
     return (
-        <ModalShell
+        <Modal
             title={`Orden ${orden.codigo}`}
-            subtitle={orden.equipoResumen}
+            description={orden.equipoResumen}
             onClose={onClose}
+            size="3xl"
+            bodyClassName="px-6 py-5"
         >
             <div className="mb-4">
                 <OrderStatusBadge estado={estadoActual} />
             </div>
+
             <OrderReviewSection
                 ordenId={orden.ordenId}
                 codigoOrden={orden.codigo}
-                isEligible={estadoActual === "ENTREGADO"}
+                isEligible={estadoActual === 'ENTREGADO'}
             />
 
             {!isLoading && !loadError && detalle && (
                 <div className="mb-6 flex gap-2 border-b border-gray-200">
                     <button
                         type="button"
-                        onClick={() => setTab("equipo")}
-                        className={`border-b-2 px-4 py-2 text-main font-medium transition-colors ${
-                            tab === "equipo"
-                                ? "border-primary text-primary"
-                                : "border-transparent text-gray-500 hover:text-dark"
+                        onClick={() => setTab('equipo')}
+                        className={`border-b-2 px-4 py-2 text-main font-medium transition-colors cursor-pointer ${
+                            tab === 'equipo'
+                                ? 'border-primary text-primary'
+                                : 'border-transparent text-gray-500 hover:text-dark'
                         }`}
                     >
                         Datos del equipo
@@ -65,11 +68,11 @@ export default function ClientOrderDetailModal({
                     {mostrarTabPresupuesto && (
                         <button
                             type="button"
-                            onClick={() => setTab("presupuesto")}
-                            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2 text-main font-medium transition-colors ${
-                                tab === "presupuesto"
-                                    ? "border-primary text-primary"
-                                    : "border-transparent text-gray-500 hover:text-dark"
+                            onClick={() => setTab('presupuesto')}
+                            className={`inline-flex items-center gap-2 border-b-2 px-4 py-2 text-main font-medium transition-colors cursor-pointer ${
+                                tab === 'presupuesto'
+                                    ? 'border-primary text-primary'
+                                    : 'border-transparent text-gray-500 hover:text-dark'
                             }`}
                         >
                             Presupuesto
@@ -84,64 +87,48 @@ export default function ClientOrderDetailModal({
             )}
 
             {isLoading ? (
-                <p className="py-10 text-center text-main text-gray-500">
-                    Cargando detalle de la orden...
-                </p>
+                <AsyncState state="loading" message="Cargando detalle de la orden..." className="py-10" />
             ) : loadError || !detalle ? (
-                <div className="py-8 text-center">
-                    <p className="mb-4 text-main text-gray-600">
-                        No se pudo cargar el detalle de esta orden.
-                    </p>
-                    <button
-                        type="button"
-                        onClick={onRetry}
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-main font-medium text-gray-700 hover:bg-gray-50"
-                    >
-                        Reintentar
-                    </button>
-                </div>
-            ) : tab === "presupuesto" && mostrarTabPresupuesto ? (
+                <AsyncState
+                    state="error"
+                    message="No se pudo cargar el detalle de esta orden."
+                    onRetry={onRetry}
+                />
+            ) : tab === 'presupuesto' && mostrarTabPresupuesto ? (
                 <ClientBudgetPanel
                     ordenId={orden.ordenId}
                     estadoOrden={detalle.estadoActual}
                     onResponded={onBudgetResponded}
                 />
             ) : (
-                <div className="grid gap-4 rounded-xl bg-gray-50 p-4 sm:grid-cols-3">
-                    <div className={`grid gap-3 sm:grid-cols-2 ${detalle.fotografiaInicial ? "sm:col-span-2" : "sm:col-span-3"}`}>
-                        <div>
-                            <span className="block text-footer text-gray-500">Equipo</span>
-                            <span className="mt-1 block text-main font-medium text-dark">
-                                {detalle.equipoMarcaModelo}
-                            </span>
-                        </div>
-                        <div>
-                            <span className="block text-footer text-gray-500">Número de serie</span>
-                            <span className="mt-1 block text-main text-dark">{detalle.numeroSerie}</span>
-                        </div>
-                        <div>
-                            <span className="block text-footer text-gray-500">Fecha de ingreso</span>
-                            <span className="mt-1 block text-main text-dark">
-                                {formatearFecha(detalle.fechaCreacion)}
-                            </span>
-                        </div>
-                        <div>
-                            <span className="block text-footer text-gray-500">Entrega estimada</span>
-                            <span className="mt-1 block text-main text-dark">
-                                {formatearFecha(detalle.fechaEstimadaEntrega)}
-                            </span>
-                        </div>
-                    </div>
-
-                    {detalle.fotografiaInicial && (
-                        <img
-                            src={detalle.fotografiaInicial}
-                            alt={`Equipo de la orden ${detalle.codigo}`}
-                            className="h-28 w-full rounded-lg border border-gray-200 bg-white object-contain p-1"
-                        />
-                    )}
+                <div className="space-y-4">
+                    <DetailSection
+                        title="Información del equipo"
+                        items={[
+                            { label: 'Equipo', value: detalle.equipoMarcaModelo },
+                            { label: 'Número de serie', value: detalle.numeroSerie },
+                            {
+                                label: 'Fecha de ingreso',
+                                value: formatearFecha(detalle.fechaCreacion, 'Pendiente'),
+                            },
+                            {
+                                label: 'Entrega estimada',
+                                value: formatearFecha(detalle.fechaEstimadaEntrega, 'Pendiente'),
+                            },
+                        ]}
+                    >
+                        {detalle.fotografiaInicial && (
+                            <div className="mt-4">
+                                <img
+                                    src={detalle.fotografiaInicial}
+                                    alt={`Equipo de la orden ${detalle.codigo}`}
+                                    className="h-36 w-full max-w-xs rounded-lg border border-gray-200 bg-white object-contain p-1"
+                                />
+                            </div>
+                        )}
+                    </DetailSection>
                 </div>
             )}
-        </ModalShell>
+        </Modal>
     );
 }

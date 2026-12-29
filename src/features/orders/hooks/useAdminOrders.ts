@@ -3,7 +3,7 @@ import { toast } from "react-toastify";
 
 import { ordenService } from "../api/order.service";
 import type { OrdenResponse, PaginaResponse } from "../types";
-import { getErrorMessage } from "@/utils/error.utils";
+import { getErrorMessage } from '@/lib';
 
 const TAMANO_PAGINA = 10;
 

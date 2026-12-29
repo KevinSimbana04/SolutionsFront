@@ -1,11 +1,11 @@
-import { useEffect, useRef, useState } from "react";
-import { toast } from "react-toastify";
+import { useEffect, useRef, useState } from 'react';
+import { toast } from 'react-toastify';
 
-import { ordenService } from "../api/order.service";
-import type { DetalleOrdenClienteResponse, ResumenOrdenClienteResponse } from "../types";
-import { getErrorMessage } from "@/utils/error.utils";
+import { getErrorMessage } from '@/lib';
+import { ordenService } from '../api/order.service';
+import type { DetalleOrdenClienteResponse, ResumenOrdenClienteResponse } from '../types';
 
-export function useClientOrders() {
+export function useClientOrders(refreshKey = 0) {
     const [ordenes, setOrdenes] = useState<ResumenOrdenClienteResponse[]>([]);
     const [isLoading, setIsLoading] = useState(true);
     const [loadError, setLoadError] = useState(false);
@@ -28,7 +28,7 @@ export function useClientOrders() {
             } catch (error) {
                 if (isCurrent) {
                     setLoadError(true);
-                    toast.error(getErrorMessage(error, "No se pudieron cargar tus órdenes."));
+                    toast.error(getErrorMessage(error, 'No se pudieron cargar tus órdenes.'));
                 }
             } finally {
                 if (isCurrent) setIsLoading(false);
@@ -39,7 +39,7 @@ export function useClientOrders() {
         return () => {
             isCurrent = false;
         };
-    }, [reloadKey]);
+    }, [reloadKey, refreshKey]);
 
     const verDetalle = async (orden: ResumenOrdenClienteResponse) => {
         const requestId = ++detalleRequestId.current;
@@ -53,7 +53,7 @@ export function useClientOrders() {
         } catch (error) {
             if (requestId === detalleRequestId.current) {
                 setDetalleError(true);
-                toast.error(getErrorMessage(error, "No se pudo cargar el detalle de la orden."));
+                toast.error(getErrorMessage(error, 'No se pudo cargar el detalle de la orden.'));
             }
         } finally {
             if (requestId === detalleRequestId.current) setDetalleCargando(false);

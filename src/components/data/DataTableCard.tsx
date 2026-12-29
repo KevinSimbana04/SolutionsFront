@@ -9,6 +9,7 @@ interface DataTableCardProps {
     title: string;
     description?: string;
     toolbar?: ReactNode;
+    footer?: ReactNode;
     columns: ReadonlyArray<TableColumn>;
     minWidthClass?: string;
     children: ReactNode;
@@ -18,6 +19,7 @@ export default function DataTableCard({
     title,
     description,
     toolbar,
+    footer,
     columns,
     minWidthClass = 'min-w-[760px]',
     children,
@@ -53,6 +55,8 @@ export default function DataTableCard({
                     </tbody>
                 </table>
             </div>
+
+            {footer}
         </section>
     );
 }

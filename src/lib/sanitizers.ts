@@ -26,3 +26,18 @@ export function sanitizarModelo(valor: string): string {
 export function sanitizarTextoDescriptivo(valor: string): string {
     return valor.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:/()#-]/g, '');
 }
+
+export function sanitizarTextoTecnico(valor: string): string {
+    return valor.replace(/[^a-zA-Z0-9áéíóúÁÉÍÓÚñÑüÜ\s.,;:()/#%+-]/g, '');
+}
+
+export function soloMontoDecimal(valor: string): string {
+    const caracteresNumericos = valor.replace(/,/g, '.').replace(/[^\d.]/g, '');
+    const puntoDecimal = caracteresNumericos.indexOf('.');
+    if (puntoDecimal < 0) return caracteresNumericos;
+
+    return `${caracteresNumericos.slice(0, puntoDecimal + 1)}${caracteresNumericos
+        .slice(puntoDecimal + 1)
+        .replace(/\./g, '')
+        .slice(0, 2)}`;
+}

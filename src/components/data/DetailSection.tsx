@@ -4,6 +4,7 @@ export interface DetailItem {
     label: string;
     value: ReactNode;
     preserveWhitespace?: boolean;
+    fullWidth?: boolean;
 }
 
 interface DetailSectionProps {
@@ -22,8 +23,8 @@ export default function DetailSection({
             <h4 className="mb-3 text-h3 text-secondary">{title}</h4>
             {items && items.length > 0 && (
                 <dl className="grid gap-x-6 gap-y-4 sm:grid-cols-2">
-                    {items.map(({ label, value, preserveWhitespace }) => (
-                        <div key={label}>
+                    {items.map(({ label, value, preserveWhitespace, fullWidth }) => (
+                        <div key={label} className={fullWidth ? 'sm:col-span-2' : undefined}>
                             <dt className="text-label text-secondary">{label}</dt>
                             <dd
                                 className={`mt-1 break-words text-main text-dark ${

@@ -1,12 +1,12 @@
-import { useEffect, useState } from "react";
-import { toast } from "react-toastify";
+import { useEffect, useState } from 'react';
+import { toast } from 'react-toastify';
 
-import ModalShell from "@/components/ui/ModalShell";
-import { formatearFechaHora } from "@/utils/date.utils";
-import { getErrorMessage } from "@/utils/error.utils";
-import { ordenService } from "../api/order.service";
-import { formatearEstado } from "../constants/orderStatus";
-import type { DetalleOrdenResponse } from "../types";
+import { AsyncState } from '@/components/data';
+import { Modal } from '@/components/ui';
+import { formatearFechaHora, formatearRol, getErrorMessage } from '@/lib';
+import { ordenService } from '../api/order.service';
+import { formatearEstado } from '../constants/orderStatus';
+import type { DetalleOrdenResponse } from '../types';
 
 interface OrderHistoryModalProps {
     ordenId: number;
@@ -34,7 +34,7 @@ export default function OrderHistoryModal({
             } catch (error) {
                 if (isCurrent) {
                     setLoadError(true);
-                    toast.error(getErrorMessage(error, "No se pudo consultar el historial de la orden."));
+                    toast.error(getErrorMessage(error, 'No se pudo consultar el historial de la orden.'));
                 }
             } finally {
                 if (isCurrent) setIsLoading(false);
@@ -48,38 +48,31 @@ export default function OrderHistoryModal({
     }, [ordenId, reloadKey]);
 
     return (
-        <ModalShell
+        <Modal
             title="Historial de la orden"
-            subtitle={codigoOrden}
+            description={codigoOrden}
             onClose={onClose}
-            maxWidthClass="max-w-2xl"
+            size="2xl"
+            bodyClassName="px-6 py-5"
         >
             {isLoading ? (
-                <p className="py-8 text-center text-main text-gray-500">
-                    Cargando historial...
-                </p>
+                <AsyncState state="loading" message="Cargando historial..." />
             ) : loadError || !detalle ? (
-                <div className="py-6 text-center">
-                    <p className="mb-4 text-main text-red-600">
-                        No se pudo consultar el historial de esta orden.
-                    </p>
-                    <button
-                        type="button"
-                        onClick={() => {
-                            setDetalle(null);
-                            setLoadError(false);
-                            setIsLoading(true);
-                            setReloadKey((key) => key + 1);
-                        }}
-                        className="rounded-lg border border-gray-300 px-4 py-2 text-main font-medium text-gray-700 hover:bg-gray-50"
-                    >
-                        Reintentar
-                    </button>
-                </div>
+                <AsyncState
+                    state="error"
+                    message="No se pudo consultar el historial de esta orden."
+                    onRetry={() => {
+                        setDetalle(null);
+                        setLoadError(false);
+                        setIsLoading(true);
+                        setReloadKey((key) => key + 1);
+                    }}
+                />
             ) : detalle.historial.length === 0 ? (
-                <p className="py-8 text-center text-main text-gray-500">
-                    Esta orden todavía no tiene movimientos en el historial.
-                </p>
+                <AsyncState
+                    state="empty"
+                    message="Esta orden todavía no tiene movimientos en el historial."
+                />
             ) : (
                 <ol className="space-y-4">
                     {detalle.historial.map((evento, index) => (
@@ -91,13 +84,13 @@ export default function OrderHistoryModal({
                             <p className="text-main font-semibold text-dark">
                                 {evento.estadoAnterior
                                     ? `${formatearEstado(evento.estadoAnterior)} → `
-                                    : ""}
+                                    : ''}
                                 {formatearEstado(evento.estadoNuevo)}
                             </p>
                             <p className="mt-1 text-footer text-gray-500">
                                 {formatearFechaHora(evento.fechaModificacion)}
-                                {" · "}
-                                {evento.usuarioResponsable} ({evento.rolUsuario})
+                                {' · '}
+                                {evento.usuarioResponsable} ({formatearRol(evento.rolUsuario)})
                             </p>
                             {evento.notasSeguimiento && (
                                 <p className="mt-2 whitespace-pre-wrap text-main text-gray-700">
@@ -108,6 +101,6 @@ export default function OrderHistoryModal({
                     ))}
                 </ol>
             )}
-        </ModalShell>
+        </Modal>
     );
 }
